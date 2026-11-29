@@ -94,23 +94,23 @@ export function hotspotArea(spot: Hotspot, phase: Phase) {
 export type SceneObservation = { visible: string };
 export const sceneObservations: Record<EvidenceId, Record<Phase, SceneObservation>> = {
   E1: {
-    before: { visible: "记录纸还是一张空表——今晚的节目要从 00:00 写起。" },
-    during: { visible: "记录只写到 00:03：话筒输入结束。可节目声没有停——来源换了。" },
+    before: { visible: "记录纸还是一张空表。今晚的节目要从 00:00 写起。" },
+    during: { visible: "记录只写到 00:03——话筒输入之后，再没有新的条目。" },
     after: { visible: "整晚的记录都在。00:11 那句话后面，跟着一声金属短碰。" },
   },
   E2: {
-    before: { visible: "机上装着一盘带子，带盒贴着标签——凑近才看得清。" },
-    during: { visible: "带盘在转。声音、画面，都像直播。" },
+    before: { visible: "机上装着一盘带子，带盒标签朝外。" },
+    during: { visible: "带盘在转，声音从播音室里传出来。" },
     after: { visible: "带子停了，盘面已经走到头。" },
   },
   E3: {
-    before: { visible: "辅助输入的指示灯灭着——还没到切换的时刻。" },
+    before: { visible: "辅助输入的指示灯灭着。" },
     during: { visible: "辅助输入的指示灯亮着。" },
     after: { visible: "指示灯熄了，控制台留在原位。" },
   },
   E4: {
     before: { visible: "侧门关着。" },
-    during: { visible: "侧门仍关着。这一刻有没有人进出，画面说明不了。" },
+    during: { visible: "侧门仍关着。" },
     after: { visible: "门还关着。这种弹簧门一松手就会自己回合——关着，不代表没人出去过。" },
   },
   E5: {
