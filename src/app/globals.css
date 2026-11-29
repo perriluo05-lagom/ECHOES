@@ -161,8 +161,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .opening-backdrop--title .opening-content { position: absolute; inset: 0; width: 100%; max-height: none; overflow: hidden; }
 .opening-title-screen { position: absolute; inset: 0; padding: 0; animation: none; }
 .cover-accessible-title { position: absolute; top: 30%; left: 10%; margin: 0; opacity: 0; pointer-events: none; font-size: 1px; }
-.cover-start-hit { position: absolute; left: 21.2%; top: 62.8%; width: 19.6%; height: 7%; min-height: 36px; border: 0; background: transparent; color: transparent; cursor: pointer; }
-.cover-start-hit { transition: filter .22s; }
+.cover-start-hit { position: absolute; left: 21.2%; top: 62.8%; width: 19.6%; height: 7%; min-height: 36px; border: 0; background: transparent; color: transparent; cursor: pointer; transition: filter .22s; }
 .cover-start-hit:hover, .cover-start-hit:focus-visible { filter: drop-shadow(0 0 9px #f0b96b) drop-shadow(0 0 22px #e79a4d66); }
 .cover-start-hit:focus-visible { outline: none; }
 .cover-start-hit:active { filter: drop-shadow(0 0 4px #f0b96b); }
