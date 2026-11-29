@@ -90,33 +90,33 @@ export function hotspotArea(spot: Hotspot, phase: Phase) {
   return spot.phaseCoordinates?.[phase] ?? spot;
 }
 
-// Each time-phase difference must help deduction or mislead on purpose; never state what the scene cannot show.
+// 每个时间片的差异必须服务于推理或有意误导；不描述画面里不存在的东西。
 export type SceneObservation = { visible: string };
 export const sceneObservations: Record<EvidenceId, Record<Phase, SceneObservation>> = {
   E1: {
-    before: { visible: "墙上的记录纸还是一张空表，今晚的节目还没有开始。" },
-    during: { visible: "记录只写到当前时刻；00:20 之后的内容还没有出现。" },
-    after: { visible: "记录已经写满，可以逐段核对了。" },
+    before: { visible: "记录纸还是一张空表——今晚的节目要从 00:00 写起。" },
+    during: { visible: "记录只写到 00:03：话筒输入结束。可节目声没有停——来源换了。" },
+    after: { visible: "整晚的记录都在。00:11 那句话后面，跟着一声金属短碰。" },
   },
   E2: {
-    before: { visible: "卷盘机上装着一盘带子，带盒标签朝外。" },
-    during: { visible: "带盘在转。这是重建画面，单凭它不能证明当时在播放。" },
-    after: { visible: "带子已经停下，带盒还留在机上。" },
+    before: { visible: "机上装着一盘带子，带盒贴着标签——凑近才看得清。" },
+    during: { visible: "带盘在转。声音、画面，都像直播。" },
+    after: { visible: "带子停了，盘面已经走到头。" },
   },
   E3: {
-    before: { visible: "控制台的旋钮停在某个位置，看不出具体设定。" },
-    during: { visible: "辅助输入的指示亮着；这是重建，不是当时的照片。" },
-    after: { visible: "控制台留在原位，没有看到那张接线卡。" },
+    before: { visible: "辅助输入的指示灯灭着——还没到切换的时刻。" },
+    during: { visible: "辅助输入的指示灯亮着。" },
+    after: { visible: "指示灯熄了，控制台留在原位。" },
   },
   E4: {
     before: { visible: "侧门关着。" },
-    during: { visible: "侧门仍关着；这一刻有没有人经过，画面无法证明。" },
-    after: { visible: "门还关着。这种弹簧门会自己回合，关着不代表没人开过。" },
+    during: { visible: "侧门仍关着。这一刻有没有人进出，画面说明不了。" },
+    after: { visible: "门还关着。这种弹簧门一松手就会自己回合——关着，不代表没人出去过。" },
   },
   E5: {
-    before: { visible: "台灯照着桌上散开的几张纸。" },
-    during: { visible: "纸页还在桌上，位置没有变。" },
-    after: { visible: "日光铺过桌面，纸张仍在原处。" },
+    before: { visible: "台灯照着桌上散开的几张纸，最上面一张压在纸夹里。" },
+    during: { visible: "纸页还在原处，没有人动过。" },
+    after: { visible: "纸张仍在原处，桌面保持原样。" },
   },
 };
 
