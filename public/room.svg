@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="原创绘制的广播室固定场景母版">
+<defs>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#243435"/><stop offset="1" stop-color="#0e1618"/></linearGradient>
+ <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#232831"/><stop offset="1" stop-color="#10151b"/></linearGradient>
+ <radialGradient id="lamp"><stop stop-color="#f3ae54" stop-opacity=".46"/><stop offset=".52" stop-color="#e88c47" stop-opacity=".13"/><stop offset="1" stop-color="#e88c47" stop-opacity="0"/></radialGradient>
+ <linearGradient id="desk" x2="0" y2="1"><stop stop-color="#515e56"/><stop offset="1" stop-color="#202d31"/></linearGradient>
+ <pattern id="wallgrain" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M0 41H42M41 0V42" stroke="#91a092" opacity=".055"/></pattern>
+ <pattern id="floorline" width="126" height="126" patternUnits="userSpaceOnUse"><path d="M0 125H126" stroke="#b0a38c" opacity=".075"/></pattern>
+ <filter id="glow"><feGaussianBlur stdDeviation="17"/></filter>
+</defs>
+<!-- Master geometry: never moved between states -->
+<rect width="1600" height="900" fill="#0d1318"/>
+<path d="M96 104 981 85 981 628 96 687Z" fill="url(#wall)" stroke="#53625b" stroke-width="5"/>
+<path d="M981 85 1517 171 1517 694 981 628Z" fill="#1b2629" stroke="#53625b" stroke-width="5"/>
+<path d="M96 687 981 628 1517 694 1540 857 64 857Z" fill="url(#floor)" stroke="#50605a" stroke-width="5"/>
+<path d="M96 104 981 85 981 628 96 687Z" fill="url(#wallgrain)"/>
+<path d="M96 687 981 628 1517 694 1540 857 64 857Z" fill="url(#floorline)"/>
+<path d="M103 103 980 85M981 85 1517 171" stroke="#b89869" stroke-opacity=".31" stroke-width="14"/>
+<path d="M100 434 981 386 1517 449M102 581 981 537 1517 577" stroke="#8da48d" stroke-opacity=".12" stroke-width="4"/>
+<!-- High window, industrial not decorative stained glass -->
+<path d="M1177 207 1434 241 1434 383 1177 363Z" fill="#121c27" stroke="#667574" stroke-width="11"/>
+<path d="M1193 223 1418 253 1418 363 1193 347Z" fill="#293c44"/>
+<path d="M1300 236V355M1191 285 1418 315" stroke="#758387" stroke-width="8"/>
+<path d="M1199 348 1417 365" stroke="#bd8558" stroke-opacity=".28" stroke-width="6"/>
+<!-- Warm lamp and selective pool -->
+<ellipse cx="546" cy="250" rx="390" ry="300" fill="url(#lamp)"/>
+<path d="M558 117V155" stroke="#8e8061" stroke-width="9"/>
+<path d="M487 160 622 155 594 208 514 213Z" fill="#c27f46" stroke="#f1b769" stroke-width="6"/>
+<ellipse cx="553" cy="213" rx="70" ry="14" fill="#f4bc6b" opacity=".45" filter="url(#glow)"/>
+<!-- Bulletin board; overlay adds notice only after -->
+<path d="M749 133 928 128 928 295 749 308Z" fill="#1b2527" stroke="#9a8668" stroke-width="10"/>
+<path d="M761 146 914 143 914 279 761 289Z" fill="#373a34"/>
+<path d="M778 266 892 260" stroke="#a19471" opacity=".4" stroke-width="5"/>
+<!-- Listener console -->
+<path d="M216 274 534 252 534 402 216 427Z" fill="#202a2d" stroke="#789084" stroke-width="9"/>
+<path d="M237 296 429 284 429 363 237 374Z" fill="#273b3e" stroke="#afb199" stroke-width="5"/>
+<path d="M252 309 417 302 417 354 252 360Z" fill="#b3aa86"/>
+<path d="M247 380 501 363M247 400 501 385" stroke="#ccae7d" opacity=".37" stroke-width="5"/>
+<circle cx="474" cy="310" r="20" fill="#736d57" stroke="#b99f71" stroke-width="5"/>
+<circle cx="474" cy="310" r="7" fill="#d3aa6e"/>
+<!-- Archive drawer -->
+<path d="M153 523 412 509 412 694 153 714Z" fill="#2e3733" stroke="#8b8570" stroke-width="9"/>
+<path d="M177 548 385 537 385 596 177 609ZM177 629 385 616 385 674 177 689Z" fill="#283331" stroke="#8f8570" stroke-width="5"/>
+<path d="M266 574 304 571M266 651 304 648" stroke="#d7ab6d" stroke-width="6"/>
+<!-- Right control deck -->
+<path d="M1002 421 1263 448 1278 577 1002 556Z" fill="#313d3d" stroke="#a29577" stroke-width="9"/>
+<path d="M1020 444 1151 455 1159 506 1020 497Z" fill="#b4a987" stroke="#384c48" stroke-width="4"/>
+<path d="M1043 461 1123 468M1040 478 1136 485" stroke="#51675e" stroke-width="5"/>
+<circle cx="1206" cy="485" r="22" fill="#0d1b1c" stroke="#d0a56d" stroke-width="5"/>
+<path d="M1016 528 1252 549" stroke="#d4b686" stroke-width="7" opacity=".3"/>
+<!-- fixed paper chart reel on right control desk -->
+<rect x="1153" y="518" width="92" height="32" rx="4" fill="#d3c29b" stroke="#9a9073" stroke-width="4" transform="rotate(6 1153 518)"/>
+<!-- Spring door -->
+<path d="M1307 386 1475 404 1475 662 1307 646Z" fill="#111d20" stroke="#73877c" stroke-width="11"/>
+<path d="M1322 400 1457 416 1457 646 1322 631Z" fill="#263735" stroke="#526d64" stroke-width="4"/>
+<path d="M1336 425 1442 438M1336 592 1442 605" stroke="#bfaa80" stroke-opacity=".35" stroke-width="5"/>
+<circle cx="1362" cy="534" r="12" fill="#d5a368" stroke="#705c48" stroke-width="4"/>
+<path d="M1346 616 1439 627" stroke="#8a9381" opacity=".5" stroke-width="4"/>
+<!-- Desk seen in three-quarter perspective -->
+<path d="M532 630 902 589 1080 720 676 793Z" fill="#101819" opacity=".8"/>
+<path d="M475 557 859 522 1051 697 666 748Z" fill="url(#desk)" stroke="#b0a081" stroke-width="12"/>
+<path d="M487 558 861 527 1047 694 667 741Z" fill="none" stroke="#788d77" opacity=".45" stroke-width="5"/>
+<path d="M611 735 610 825M966 716 1000 825" stroke="#172023" stroke-width="32"/>
+<!-- Reel machine fixed body -->
+<path d="M600 411 905 395 936 562 634 576Z" fill="#3e4b48" stroke="#a8a184" stroke-width="9"/>
+<path d="M625 431 876 419 903 543 649 554Z" fill="#263234" stroke="#53635c" stroke-width="5"/>
+<circle cx="709" cy="484" r="47" fill="#1a272a" stroke="#c1b297" stroke-width="8"/>
+<circle cx="823" cy="475" r="47" fill="#1a272a" stroke="#c1b297" stroke-width="8"/>
+<circle cx="709" cy="484" r="8" fill="#d2ac76"/><circle cx="823" cy="475" r="8" fill="#d2ac76"/>
+<path d="M711 484 823 475" stroke="#c4ac86" stroke-width="3"/>
+<path d="M651 531 885 520" stroke="#d2a77b" opacity=".45" stroke-width="6"/>
+<!-- Microphone -->
+<path d="M766 660 761 575 791 500" stroke="#a8a89a" stroke-width="9" fill="none"/>
+<rect x="778" y="459" width="38" height="70" rx="18" fill="#aab0a1" stroke="#283a38" stroke-width="7" transform="rotate(20 778 459)"/>
+<path d="M774 478 812 491M770 493 809 506" stroke="#344c48" stroke-width="4"/>
+<ellipse cx="765" cy="661" rx="40" ry="11" fill="#1c282a" stroke="#8c9788" stroke-width="4"/>
+<!-- Paper clip and note, fixed across states -->
+<path d="M700 661 863 644 897 691 732 714Z" fill="#d5c49b" stroke="#928267" stroke-width="6"/>
+<path d="M728 674 849 661M740 688 867 676" stroke="#6f6957" stroke-width="3" opacity=".55"/>
+<path d="M751 659 776 656" stroke="#dfab70" stroke-width="10"/>
+<!-- fixed environmental details, integrated with the room rather than interactive markers -->
+<path d="M122 202 182 197M122 219 182 214M122 236 182 231M977 105 977 624" stroke="#bfab83" opacity=".21" stroke-width="5"/>
+<path d="M133 448 937 404M129 605 941 553M1038 155 1038 612" stroke="#c6b488" stroke-opacity=".11" stroke-width="3"/>
+<path d="M578 381 617 375 621 464" fill="none" stroke="#9a9b86" opacity=".46" stroke-width="7"/>
+<path d="M555 393 603 390 603 436 563 440Z" fill="#1d292c" stroke="#ad9070" stroke-width="5"/>
+<circle cx="584" cy="412" r="12" fill="#a77d55" stroke="#d0aa7c" stroke-width="4"/>
+<path d="M562 478 589 474M560 490 594 486" stroke="#9baa95" opacity=".55" stroke-width="3"/>
+<path d="M175 462 401 448 404 481 176 498Z" fill="#222b2a" stroke="#6c7363" stroke-width="5"/>
+<path d="M191 473 228 470M246 469 282 466M301 466 346 462" stroke="#d6ae75" opacity=".61" stroke-width="4"/>
+<path d="M141 719 402 700M1058 576 1300 598" stroke="#e2aa6a" stroke-opacity=".14" stroke-width="8"/>
+<path d="M913 344 960 343 960 383 912 387Z" fill="#454941" stroke="#a09376" stroke-width="4"/>
+<circle cx="935" cy="362" r="12" fill="#dcbd8a" stroke="#544b42" stroke-width="4"/>
+<path d="M932 350 938 365 945 359" stroke="#594c3b" stroke-width="3" fill="none"/>
+<path d="M1010 333 1054 340 1054 377 1010 372Z" fill="#263637" stroke="#888f7f" stroke-width="5"/>
+<path d="M1018 345 1047 349M1018 356 1047 361" stroke="#d6b07c" stroke-opacity=".64" stroke-width="3"/>
+<path d="M986 620 1055 631M1000 631 1046 640" stroke="#c4b394" opacity=".22" stroke-width="3"/>
+<path d="M1458 465 1484 468M1458 477 1484 480M1458 489 1484 492" stroke="#bfaa82" stroke-opacity=".52" stroke-width="3"/>
+<path d="M1083 738 1406 779M1091 756 1293 791" stroke="#b7a083" opacity=".13" stroke-width="5"/>
+<path d="M405 734 630 776M423 751 557 780" stroke="#aea78e" opacity=".12" stroke-width="4"/>
+<path d="M514 579 564 574M506 592 551 588" stroke="#d3af78" opacity=".23" stroke-width="5"/>
+<circle cx="1131" cy="526" r="7" fill="#d2a96d" opacity=".68"/>
+<circle cx="1107" cy="523" r="7" fill="#bd8e66" opacity=".46"/>
+<!-- ambient foreground masking; stays fixed -->
+<path d="M0 788 152 755 265 842 489 826 602 900H0ZM1486 784 1600 736V900H1210Z" fill="#0b1117" opacity=".62"/>
+</svg>

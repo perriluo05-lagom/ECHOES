@@ -1,0 +1,8 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.DS_Store
+.env*.local
+# Original user-supplied audio is backed up as the served prototype copy in public/.
+/sound_garage-spooky-halloween-dawn-418068.mp3
