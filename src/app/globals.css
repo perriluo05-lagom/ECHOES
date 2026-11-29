@@ -173,6 +173,12 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .cover-sound-hit svg { display: block; width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .cover-sound-hit:hover, .cover-sound-hit:focus-visible { color: #ffe3b2; filter: drop-shadow(0 0 6px #e6ac6e); }
 .cover-sound-hit:focus-visible { outline: 1px solid #ffe3b2; outline-offset: -2px; }
+.cover-continue-hit { position: absolute; left: 21.2%; top: 55.4%; width: 19.6%; height: 6.4%; min-height: 34px; border: 0; background: transparent; color: transparent; cursor: pointer; transition: filter .22s, transform .22s; }
+.cover-continue-hit::after { content: ""; position: absolute; inset: -10%; border-radius: 14px; background: radial-gradient(ellipse, #f0b96b2e 0%, transparent 72%); opacity: 0; transition: opacity .25s; pointer-events: none; }
+.cover-continue-hit:hover::after, .cover-continue-hit:focus-visible::after { opacity: 1; }
+.cover-continue-hit:hover, .cover-continue-hit:focus-visible { filter: drop-shadow(0 0 10px #f0b96b); transform: scale(1.015); }
+.cover-continue-hit:focus-visible { outline: none; }
+.cover-continue-hit:active { transform: scale(.985); }
 .opening-backdrop--recap { background: #070f14; overflow: hidden; }
 .opening-backdrop--recap::before { content: ''; position: absolute; inset: 0; background: url('/recap-city-candidate.png') center / 100% 100% no-repeat; opacity: .87; animation: recap-drift 14s ease-in-out infinite alternate; }
 .opening-backdrop--recap::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #030d13dc, #06131ca8 60%, #07141d83); pointer-events: none; }

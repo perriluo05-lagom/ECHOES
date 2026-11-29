@@ -80,6 +80,7 @@ export default function Investigation() {
   const observedArea = observedObject ? hotspotArea(observedObject, phase) : null;
   const currentObservation = selected ? sceneObservations[selected][phase] : null;
   const recordingReady = collected.includes("E1") && collected.includes("E2");
+  const hasProgress = observed.length > 0 || collected.length > 0 || connected;
 
   useEffect(() => {
     void useInvestigation.persist.rehydrate();
@@ -220,6 +221,11 @@ export default function Investigation() {
     setPhase(next);
   }
 
+  function restartGame() {
+    setRecapIndex(0);
+    setOpeningStep("recap");
+  }
+
   return (
     <main className="game-viewport">
       <audio ref={musicRef} src="/sound_garage-spooky-halloween-dawn-418068.mp3" loop preload="none" onEnded={() => setSoundOn(false)} onError={() => setSoundOn(false)} />
@@ -259,7 +265,7 @@ export default function Investigation() {
         {introOpen && <div className={`opening-backdrop opening-backdrop--${openingStep}`}>
           {openingStep === "title" && <div className="cover-plate" aria-hidden="true"><div className="cover-ghost-controls" /></div>}
           <div ref={introRef} className="opening-content" role="dialog" aria-modal="true" aria-labelledby="opening-title">
-            {openingStep === "title" && <div className="opening-title-screen"><h1 id="opening-title" className="cover-accessible-title">ECHOES — 最后一段传输</h1><button type="button" ref={startButtonRef} className="cover-start-hit" onClick={nextOpening} aria-label="开始案件，观看案件回放" /><button type="button" className="cover-sound-hit" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => void toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button></div>}
+            {openingStep === "title" && <div className="opening-title-screen"><h1 id="opening-title" className="cover-accessible-title">ECHOES — 最后一段传输</h1>{hasProgress && <button type="button" className="cover-continue-hit" onClick={() => setOpeningStep("game")} aria-label="继续游戏，回到上次调查进度">继续游戏</button>}<button type="button" ref={startButtonRef} className="cover-start-hit" onClick={restartGame} aria-label={hasProgress ? "重新开始，从头观看案件回放" : "开始案件，观看案件回放"} /><button type="button" className="cover-sound-hit" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => void toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button></div>}
             {openingStep === "recap" && <div key={recapIndex} className="opening-recap"><span className="opening-eyebrow">案件回放 · {String(recapIndex + 1).padStart(2, "0")} / 03</span><div className="recap-frame"><span className="recap-time">{caseRecap[recapIndex].time}</span><h2 id="opening-title">{caseRecap[recapIndex].line}</h2><p>{caseRecap[recapIndex].detail}</p></div><div className="recap-actions"><button type="button" className="opening-secondary" onClick={() => setOpeningStep("guide")}>跳过回放</button><button type="button" ref={startButtonRef} className="opening-primary" onClick={nextOpening}>{recapIndex === caseRecap.length - 1 ? "前往调查" : "继续回放"} <span aria-hidden="true">→</span></button></div></div>}
             {openingStep === "guide" && <div className="opening-guide"><span className="opening-eyebrow">案件 01 / 调查指南</span><h2 id="opening-title">如何调查这间房间</h2><div className="opening-steps"><p><strong>观察物件</strong>移动鼠标寻找可检查之处；触屏可直接点击物件，打开近景。</p><p><strong>比较时间</strong>返回房间后切换右下角的事发前、播出中、事发后。键盘 1 / 2 / 3 也可切换。</p><p><strong>回看手记</strong>右上角查看已观察的物件及找到的线索。</p></div><button type="button" ref={startButtonRef} className="opening-primary" onClick={closeIntro}>进入广播室 <span aria-hidden="true">↗</span></button></div>}
           </div>
