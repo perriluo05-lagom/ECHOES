@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { evidence, evidenceConnections, hotspots, hotspotArea, phases, sceneObservations, type EvidenceId, type Phase } from "@/data/case";
+import { deductionQuestions, endingReveal, evidence, evidenceConnections, hints, hotspots, hotspotArea, phases, sceneObservations, timelineEvents, type EvidenceId, type Phase } from "@/data/case";
 import { useInvestigation } from "@/store/investigation";
 
 const roomCandidate = "/radio-room-candidate.png";
@@ -60,7 +60,10 @@ function TemporalStateController({ phase, onChange }: { phase: Phase; onChange: 
 }
 
 export default function Investigation() {
-  const { phase, selected, archiveOpen, collected, observed, newEvidence, connected, setPhase, inspect, closeInspection, setArchiveOpen, collect, observe, connect, dismissNewEvidence } = useInvestigation();
+  const { phase, selected, archiveOpen, collected, observed, newEvidence, connected, timelineOrder, timelineSolved, hintLevel, answers, gameFinished, setPhase, inspect, closeInspection, setArchiveOpen, collect, observe, connect, setTimelineOrder, solveTimeline, requestHint, answerQuestion, finishGame, dismissNewEvidence } = useInvestigation();
+  const [activeTab, setActiveTab] = useState<"archive" | "timeline" | "deduction">("archive");
+  const [timelineFeedback, setTimelineFeedback] = useState<string | null>(null);
+  const [deductionFeedback, setDeductionFeedback] = useState<string | null>(null);
   const observedInPhase = observed[phase] ?? [];
   const observedTotal = Object.values(observed).reduce((count, list) => count + (list?.length ?? 0), 0);
   const [openingStep, setOpeningStep] = useState<OpeningStep>("title");
@@ -85,6 +88,11 @@ export default function Investigation() {
   const availableConnections = evidenceConnections.filter((link) => link.required.every((id) => collected.includes(id)));
   const pendingConnections = availableConnections.filter((link) => !connected.includes(link.id));
   const madeConnections = evidenceConnections.filter((link) => connected.includes(link.id));
+  const allCollected = collected.length >= 7;
+  const allConnected = connected.length >= evidenceConnections.length;
+  const deductionUnlocked = timelineSolved && allConnected;
+  const correctAnswers = deductionQuestions.filter((q) => answers[q.id] === q.answer).length;
+  const shuffledEvents = timelineOrder.length ? timelineOrder : timelineEvents.map((e) => e.id);
 
   useEffect(() => {
     void useInvestigation.persist.rehydrate();
@@ -230,6 +238,36 @@ export default function Investigation() {
     setOpeningStep("recap");
   }
 
+  function moveEvent(index: number, direction: -1 | 1) {
+    const next = [...shuffledEvents];
+    const target = index + direction;
+    if (target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]];
+    playClick();
+    setTimelineOrder(next);
+    setTimelineFeedback(null);
+  }
+
+  function checkTimeline() {
+    const correct = timelineEvents.map((e) => e.id).join(",");
+    if (shuffledEvents.join(",") === correct) {
+      solveTimeline();
+      setTimelineFeedback("顺序正确。事件的时间线已经重建。");
+    } else {
+      setTimelineFeedback("顺序还不对。再想想哪些事必须发生在别的之前。");
+    }
+  }
+
+  function submitDeduction() {
+    const allCorrect = deductionQuestions.every((q) => answers[q.id] === q.answer);
+    if (allCorrect) {
+      finishGame();
+      setDeductionFeedback(null);
+    } else {
+      setDeductionFeedback(`答对了 ${correctAnswers} / ${deductionQuestions.length} 题。再核对一下手记里的线索。`);
+    }
+  }
+
   return (
     <main className="game-viewport">
       <audio ref={musicRef} src="/sound_garage-spooky-halloween-dawn-418068.mp3" loop preload="none" onEnded={() => setSoundOn(false)} onError={() => setSoundOn(false)} />
@@ -249,11 +287,33 @@ export default function Investigation() {
           <div ref={dialogRef} className="game-panel" role="dialog" aria-modal="true" aria-label={archiveOpen ? "调查手记" : `${showingRecord ? activeEvidence?.title : observedObject?.label}检查详情`} tabIndex={-1}>
             <div className="panel-bar"><span>{archiveOpen ? "调查手记 / 档案" : `局部观察 / ${selected}`}</span><button type="button" className="panel-close" onClick={closePanel} aria-label="关闭面板">×</button></div>
             {archiveOpen ? <div className="panel-body">
+              <div className="archive-tabs" role="tablist" aria-label="手记分区">
+                <button type="button" role="tab" aria-selected={activeTab === "archive"} onClick={() => setActiveTab("archive")}>线索</button>
+                <button type="button" role="tab" aria-selected={activeTab === "timeline"} onClick={() => setActiveTab("timeline")}>时间线</button>
+                <button type="button" role="tab" aria-selected={activeTab === "deduction"} onClick={() => setActiveTab("deduction")} aria-disabled={!deductionUnlocked}>推理</button>
+              </div>
+              {activeTab === "archive" && <>
               <span className="panel-kicker">已观察 {observedTotal} / 7 · 已归档 {collected.length}</span>
               <h2>调查手记</h2>
               <p className="panel-lead">已查看的物件会留在手记中。</p>
               <div className="archive-list">{observedTotal ? phases.flatMap((item) => (observed[item.id] ?? []).map((id) => ({ id, phase: item.id, label: item.label }))).map(({ id, phase: seenPhase, label }) => <button type="button" key={`${seenPhase}-${id}`} onClick={(event) => { openEvidence(id, event.currentTarget, true); switchPhase(seenPhase); }}><span className="archive-glyph" aria-hidden="true">◇</span><span><strong>{hotspots.find((spot) => spot.id === id)?.label}</strong><small>{label} · {collected.includes(id) ? "已记录" : "已观察"}</small></span><span className="archive-arrow" aria-hidden="true">↗</span></button>) : <p className="archive-empty">还没有观察记录。返回房间，试着靠近一件物品。</p>}</div>
               <div className="connection-board"><h3>线索连接</h3>{madeConnections.map((link) => <p role="status" key={link.id} className="connection-result">{link.finding}</p>)}{pendingConnections.length ? pendingConnections.map((link) => <div key={link.id} className="connection-row"><p>{link.required.map((id) => evidence[id].title).join(" + ")}</p><button type="button" className="connection-action" onClick={() => { playClick(); connect(link.id); }}>连接</button></div>) : !madeConnections.length && <p>收集到相关线索后，这里会出现可以连接的组合。</p>}</div>
+              </>}
+              {activeTab === "timeline" && <>
+              <h2>时间线重建</h2>
+              <p className="panel-lead">{timelineSolved ? "事件顺序已确认。" : "把当晚的事件按发生的先后排列。"}</p>
+              <ol className="timeline-list">{shuffledEvents.map((id, index) => { const event = timelineEvents.find((e) => e.id === id)!; return <li key={id}><span className="timeline-label">{event.label}</span><span className="timeline-detail">{event.detail}</span>{!timelineSolved && <span className="timeline-controls"><button type="button" onClick={() => moveEvent(index, -1)} aria-label="上移" disabled={index === 0}>↑</button><button type="button" onClick={() => moveEvent(index, 1)} aria-label="下移" disabled={index === shuffledEvents.length - 1}>↓</button></span>}</li>; })}</ol>
+              {!timelineSolved && <button type="button" className="connection-action" onClick={checkTimeline}>确认顺序</button>}
+              {timelineFeedback && <p role="status" className="connection-result">{timelineFeedback}</p>}
+              {!timelineSolved && <div className="hint-block"><button type="button" className="hint-button" onClick={() => requestHint("timeline")}>需要提示？</button>{(hintLevel.timeline ?? 0) > 0 && <p className="hint-text">{["先想清楚：录制一定发生在播出之前。", "禁播指示在录制之前；辞职通知在播出结束之后。", "门被打开，发生在辅助输入接通之后、预录段播完之前。"][Math.min((hintLevel.timeline ?? 1) - 1, 2)]}</p>}</div>}
+              </>}
+              {activeTab === "deduction" && (gameFinished ? <div className="ending-reveal"><h2>{endingReveal.title}</h2>{endingReveal.paragraphs.map((p, i) => <p key={i}>{p}</p>)}<p className="ending-epilogue">{endingReveal.epilogue}</p></div> : deductionUnlocked ? <>
+              <h2>最终推理</h2>
+              <p className="panel-lead">回答关于这间房间的问题。</p>
+              {deductionQuestions.map((q) => <div key={q.id} className="deduction-question"><p className="question-text">{q.question}</p><div className="question-options" role="radiogroup" aria-label={q.question}>{q.options.map((option, i) => <button type="button" key={i} role="radio" aria-checked={answers[q.id] === i} className={answers[q.id] === i ? "selected" : ""} onClick={() => answerQuestion(q.id, i)}>{option}</button>)}</div></div>)}
+              {deductionFeedback && <p role="status" className="connection-result">{deductionFeedback}</p>}
+              <button type="button" className="connection-action" onClick={submitDeduction}>提交答案</button>
+              </> : <p className="panel-lead">先完成时间线重建和全部线索连接，再来回答最终问题。</p>)}
             </div> : activeEvidence && observedObject && observedArea && <div className="panel-body">
               <span className="panel-kicker">{observedObject.label} · {phaseInfo.label} {phaseInfo.time}</span>
               <h2>{showingRecord ? activeEvidence.title : observedObject.label}</h2>

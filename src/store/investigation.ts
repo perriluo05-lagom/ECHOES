@@ -11,6 +11,11 @@ type InvestigationState = {
   observed: Partial<Record<Phase, EvidenceId[]>>;
   newEvidence: EvidenceId | null;
   connected: string[];
+  timelineOrder: string[];
+  timelineSolved: boolean;
+  hintLevel: Partial<Record<string, number>>;
+  answers: Partial<Record<string, number>>;
+  gameFinished: boolean;
   setPhase: (phase: Phase) => void;
   inspect: (id: EvidenceId) => void;
   closeInspection: () => void;
@@ -18,6 +23,11 @@ type InvestigationState = {
   collect: (id: EvidenceId) => void;
   observe: (id: EvidenceId) => void;
   connect: (id: string) => void;
+  setTimelineOrder: (order: string[]) => void;
+  solveTimeline: () => void;
+  requestHint: (topic: string) => void;
+  answerQuestion: (id: string, option: number) => void;
+  finishGame: () => void;
   dismissNewEvidence: () => void;
 };
 
@@ -29,6 +39,11 @@ export const useInvestigation = create<InvestigationState>()(persist((set) => ({
   observed: {},
   newEvidence: null,
   connected: [],
+  timelineOrder: [],
+  timelineSolved: false,
+  hintLevel: {},
+  answers: {},
+  gameFinished: false,
   setPhase: (phase) => set({ phase, selected: null, archiveOpen: false, newEvidence: null }),
   inspect: (selected) => set({ selected, archiveOpen: false, newEvidence: null }),
   closeInspection: () => set({ selected: null }),
@@ -42,11 +57,19 @@ export const useInvestigation = create<InvestigationState>()(persist((set) => ({
     return seen.includes(id) ? state : { observed: { ...state.observed, [phase]: [...seen, id] } };
   }),
   connect: (id) => set((state) => state.connected.includes(id) ? state : { connected: [...state.connected, id] }),
+  setTimelineOrder: (order) => set({ timelineOrder: order }),
+  solveTimeline: () => set({ timelineSolved: true }),
+  requestHint: (topic) => set((state) => {
+    const current = state.hintLevel[topic] ?? 0;
+    return { hintLevel: { ...state.hintLevel, [topic]: current + 1 } };
+  }),
+  answerQuestion: (id, option) => set((state) => ({ answers: { ...state.answers, [id]: option } })),
+  finishGame: () => set({ gameFinished: true }),
   dismissNewEvidence: () => set({ newEvidence: null }),
 }), {
-  name: "echoes-investigation-v3",
-  version: 3,
+  name: "echoes-investigation-v4",
+  version: 4,
   storage: createJSONStorage(() => localStorage),
   skipHydration: true,
-  partialize: ({ phase, observed, collected, connected }) => ({ phase, observed, collected, connected }),
+  partialize: ({ phase, observed, collected, connected, timelineOrder, timelineSolved, hintLevel, answers, gameFinished }) => ({ phase, observed, collected, connected, timelineOrder, timelineSolved, hintLevel, answers, gameFinished }),
 }));

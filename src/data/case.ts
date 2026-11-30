@@ -186,3 +186,85 @@ export const hotspots: Hotspot[] = [
   { id: "E7", x: 0.940, y: 0.060, w: 0.060, h: 0.120, label: "公告栏", accessibleIn: ["after"], phaseCoordinates: { after: { x: 0.935, y: 0.055, w: 0.065, h: 0.130 } } },
 ];
 
+// Timeline reconstruction: the player orders these events; correct order is the array order.
+export const timelineEvents = [
+  { id: "t1", label: "Ada 签发禁播指示", detail: "22:50，未经核验的内容不得播出。" },
+  { id: "t2", label: "Eli 录制备用节目", detail: "23:38—23:55，十七分钟。" },
+  { id: "t3", label: "May 完成播前检查", detail: "23:58，封条完好，纸带开始记录。" },
+  { id: "t4", label: "Eli 开始直播", detail: "00:00，话筒输入。" },
+  { id: "t5", label: "辅助输入接入", detail: "00:03，预录段开始播出。" },
+  { id: "t6", label: "检修门被打开", detail: "辅助输入接通期间，门触点变化。" },
+  { id: "t7", label: "预录段播完", detail: "00:20，台呼接入。" },
+  { id: "t8", label: "辞职通知贴出", detail: "00:25 之后。" },
+] as const;
+
+// Progressive hints: each level reveals more without giving the answer.
+export const hints = {
+  recording: [
+    "两份记录里，有一句话和一声响出现了两次。",
+    "把节目监听记录和备用带的转录放在一起看。",
+    "00:11 的那句话，在带内第八分钟也出现了——连同那声金属短碰。",
+  ],
+  exit: [
+    "门关着，不代表没人开过。",
+    "便笺上写了 Eli 打算走的路。",
+    "封条断开＋便笺计划＝他最可能从检修门离开。",
+  ],
+  resignation: [
+    "通知说辞职，便笺说要回来处理记录。",
+    "两种说法对不上。",
+    "辞职的说法缺少附件，不能自证。",
+  ],
+} as const;
+
+// Final deduction questions. The player picks one option per question.
+export const deductionQuestions = [
+  {
+    id: "q1",
+    question: "00:03 之后，广播里的声音从哪里来？",
+    options: ["Eli 仍在话筒前直播", "提前录好的备用带", "设备故障产生的回声"],
+    answer: 1,
+    explanation: "监听记录与备用带转录里，同一句话后跟着同一声金属短碰。00:11 听到的声音，来自更早录制的带子。",
+  },
+  {
+    id: "q2",
+    question: "播出切换是故障还是安排？",
+    options: ["设备偶发故障", "事先安排的切换", "无法判断"],
+    answer: 1,
+    explanation: "定时卡写明 00:03 接入辅助输入、00:20 结束，与监听记录的变化时刻一致。预设的切换不是随机故障。",
+  },
+  {
+    id: "q3",
+    question: "Eli 最可能怎样离开播音室？",
+    options: ["正门离开", "检修出口离开", "他没有离开"],
+    answer: 1,
+    explanation: "便笺写明计划走检修道，封条确实断开，走纸记录显示门在辅助输入接通期间被打开。三条线索指向同一个出口。",
+  },
+  {
+    id: "q4",
+    question: "他为什么要这样做？",
+    options: ["逃避债务", "带走记录原件", "被 Ada 赶走"],
+    answer: 1,
+    explanation: "禁播指示不允许播出记录内容，便笺写明要带原件走。他带走原件，是为了绕开台内的限制。",
+  },
+  {
+    id: "q5",
+    question: "对“Eli 已辞职”的说法，应该怎么判断？",
+    options: ["通知说的就是事实", "现有证据不足以证实", "证明 Ada 伪造了辞职信"],
+    answer: 1,
+    explanation: "通知没有附件，便笺显示他计划回来处理记录。两种说法对不上，但现有材料不能断言辞职是伪造的。",
+  },
+] as const;
+
+// Ending reveal: shown after all questions are answered correctly.
+export const endingReveal = {
+  title: "最后一段传输",
+  paragraphs: [
+    "00:00，Eli 开始直播。三分钟后，预设的辅助输入接替了话筒——听众听到的，是他前一晚录好的声音。",
+    "在预录段播出的十七分钟里，Eli 打开检修出口，带着排放记录的原件离开了电台。弹簧门在他身后自动回合，封条断开，走纸记下了门触点变化。",
+    "00:20，备用段播完，台呼接入。00:25 之后，管理方贴出通知，声称 Eli 已经辞职。",
+    "我们知道广播如何继续，也知道他最可能从哪扇门离开。我们还不知道的是：他是否抵达了要去的地方。",
+  ],
+  epilogue: "每个场景，都记得些什么。",
+} as const;
+
