@@ -1,16 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { deductionQuestions, endingReveal, evidence, evidenceConnections, hints, hotspots, hotspotArea, phases, sceneObservations, timelineEvents, type EvidenceId, type Phase } from "@/data/case";
+import { caseRecap, commissionLetter, deductionQuestions, endingReveal, evidence, evidenceConnections, hints, hotspots, hotspotArea, phases, sceneObservations, timelineEvents, timelineSolvedNote, type EvidenceId, type Phase } from "@/data/case";
 import { useInvestigation } from "@/store/investigation";
 
 const roomCandidate = "/radio-room-candidate.png";
-type OpeningStep = "title" | "recap" | "guide" | "game";
-const caseRecap = [
-  { time: "第一幕 / 铆湾，深夜", line: "城里的灯渐渐熄了，广播塔还亮着。", detail: "深夜节目照常播出。信号穿过厂房和街道，听起来和平时没有两样。" },
-  { time: "第二幕 / 00:00，节目开始", line: "Eli 的声音从收音机里传来。", detail: "后来，人们在播音室找不到他。话筒、录音机和桌上的纸还在，房间里却没有人。" },
-  { time: "第三幕 / 仍在播出的十七分钟", line: "Eli 不见之后，他的声音还持续了十七分钟。", detail: "警方怀疑设备故障，电台说他已经辞职。现在能确定的，只有广播确实继续了；答案得从这间房里找。" },
-] as const;
+type OpeningStep = "title" | "letter" | "recap" | "guide" | "game";
 
 function GameScene({ phase, collected, observed, onInspect }: {
   phase: Phase;
@@ -223,7 +218,8 @@ export default function Investigation() {
   }
 
   function nextOpening() {
-    if (openingStep === "title") setOpeningStep("recap");
+    if (openingStep === "title") setOpeningStep("letter");
+    else if (openingStep === "letter") setOpeningStep("recap");
     else if (openingStep === "recap" && recapIndex < caseRecap.length - 1) setRecapIndex((index) => index + 1);
     else setOpeningStep("guide");
   }
@@ -235,7 +231,7 @@ export default function Investigation() {
 
   function restartGame() {
     setRecapIndex(0);
-    setOpeningStep("recap");
+    setOpeningStep("letter");
   }
 
   function moveEvent(index: number, direction: -1 | 1) {
@@ -297,7 +293,7 @@ export default function Investigation() {
               <h2>调查手记</h2>
               <p className="panel-lead">已查看的物件会留在手记中。</p>
               <div className="archive-list">{observedTotal ? phases.flatMap((item) => (observed[item.id] ?? []).map((id) => ({ id, phase: item.id, label: item.label }))).map(({ id, phase: seenPhase, label }) => <button type="button" key={`${seenPhase}-${id}`} onClick={(event) => { openEvidence(id, event.currentTarget, true); switchPhase(seenPhase); }}><span className="archive-glyph" aria-hidden="true">◇</span><span><strong>{hotspots.find((spot) => spot.id === id)?.label}</strong><small>{label} · {collected.includes(id) ? "已记录" : "已观察"}</small></span><span className="archive-arrow" aria-hidden="true">↗</span></button>) : <p className="archive-empty">还没有观察记录。返回房间，试着靠近一件物品。</p>}</div>
-              <div className="connection-board"><h3>线索连接</h3>{madeConnections.map((link) => <p role="status" key={link.id} className="connection-result">{link.finding}</p>)}{pendingConnections.length ? pendingConnections.map((link) => <div key={link.id} className="connection-row"><p>{link.required.map((id) => evidence[id].title).join(" + ")}</p><button type="button" className="connection-action" onClick={() => { playClick(); connect(link.id); }}>连接</button></div>) : !madeConnections.length && <p>收集到相关线索后，这里会出现可以连接的组合。</p>}</div>
+              <div className="connection-board"><h3>线索连接</h3>{madeConnections.map((link) => <div key={link.id} className="connection-result" role="status"><p>{link.finding}</p><div className="connection-note"><small>手记批注</small><p>{link.note}</p></div></div>)}{pendingConnections.length ? pendingConnections.map((link) => <div key={link.id} className="connection-row"><p>{link.required.map((id) => evidence[id].title).join(" + ")}</p><button type="button" className="connection-action" onClick={() => { playClick(); connect(link.id); }}>连接</button></div>) : !madeConnections.length && <p>收集到相关线索后，这里会出现可以连接的组合。</p>}</div>
               </>}
               {activeTab === "timeline" && <>
               <h2>时间线重建</h2>
@@ -305,9 +301,16 @@ export default function Investigation() {
               <ol className="timeline-list">{shuffledEvents.map((id, index) => { const event = timelineEvents.find((e) => e.id === id)!; return <li key={id}><span className="timeline-label">{event.label}</span><span className="timeline-detail">{event.detail}</span>{!timelineSolved && <span className="timeline-controls"><button type="button" onClick={() => moveEvent(index, -1)} aria-label="上移" disabled={index === 0}>↑</button><button type="button" onClick={() => moveEvent(index, 1)} aria-label="下移" disabled={index === shuffledEvents.length - 1}>↓</button></span>}</li>; })}</ol>
               {!timelineSolved && <button type="button" className="connection-action" onClick={checkTimeline}>确认顺序</button>}
               {timelineFeedback && <p role="status" className="connection-result">{timelineFeedback}</p>}
+              {timelineSolved && <div className="margin-note"><small>手记批注</small><p>{timelineSolvedNote}</p></div>}
               {!timelineSolved && <div className="hint-block"><button type="button" className="hint-button" onClick={() => requestHint("timeline")}>需要提示？</button>{(hintLevel.timeline ?? 0) > 0 && <p className="hint-text">{["先想清楚：录制一定发生在播出之前。", "禁播指示在录制之前；辞职通知在播出结束之后。", "门被打开，发生在辅助输入接通之后、预录段播完之前。"][Math.min((hintLevel.timeline ?? 1) - 1, 2)]}</p>}</div>}
               </>}
-              {activeTab === "deduction" && (gameFinished ? <div className="ending-reveal"><h2>{endingReveal.title}</h2>{endingReveal.paragraphs.map((p, i) => <p key={i}>{p}</p>)}<p className="ending-epilogue">{endingReveal.epilogue}</p></div> : deductionUnlocked ? <>
+              {activeTab === "deduction" && (gameFinished ? <div className="ending-reveal">
+                <h2>{endingReveal.title}</h2>
+                <div className="ending-section"><h3>{endingReveal.establishedTitle}</h3>{endingReveal.established.map((p, i) => <p key={i}>{p}</p>)}</div>
+                <div className="ending-section ending-section--open"><h3>{endingReveal.openTitle}</h3><ul>{endingReveal.open.map((p, i) => <li key={i}>{p}</li>)}</ul></div>
+                <div className="ending-section ending-section--epilogue"><h3>{endingReveal.epilogueTitle}</h3>{endingReveal.epilogue.map((p, i) => <p key={i}>{p}</p>)}</div>
+                <p className="ending-epilogue">{endingReveal.closing}</p>
+              </div> : deductionUnlocked ? <>
               <h2>最终推理</h2>
               <p className="panel-lead">回答关于这间房间的问题。</p>
               {deductionQuestions.map((q) => <div key={q.id} className="deduction-question"><p className="question-text">{q.question}</p><div className="question-options" role="radiogroup" aria-label={q.question}>{q.options.map((option, i) => <button type="button" key={i} role="radio" aria-checked={answers[q.id] === i} className={answers[q.id] === i ? "selected" : ""} onClick={() => answerQuestion(q.id, i)}>{option}</button>)}</div></div>)}
@@ -319,7 +322,8 @@ export default function Investigation() {
               <h2>{showingRecord ? activeEvidence.title : observedObject.label}</h2>
               <div className="object-closeup" style={{ backgroundImage: `url(${phase === "after" ? "/radio-room-day-candidate.png" : roomCandidate})`, backgroundPosition: `${((observedArea.x + observedArea.w / 2) * 100).toFixed(1)}% ${((observedArea.y + observedArea.h / 2) * 100).toFixed(1)}%` }} role="img" aria-label={`${observedObject.label}所在位置的插画局部放大`} />
               {showingRecord && <p className="panel-lead">{activeEvidence.summary}</p>}
-              <div className="inspection-paper"><span className="paper-caption">{showingRecord ? activeEvidence.title : "眼前所见"}</span>{showingRecord ? activeEvidence.sections.map((section) => <div className="paper-row" key={section.label}><small>{section.label}</small><p>{section.value}</p></div>) : <div className="scene-observation"><p>{currentObservation?.visible}</p></div>}</div>
+              <div className="inspection-paper"><span className="paper-caption">{showingRecord ? activeEvidence.title : "眼前所见"}</span>{showingRecord ? activeEvidence.sections.map((section) => <div className="paper-row" key={section.label}><small>{section.label}</small><p>{section.value}</p></div>) : <div className="scene-observation"><p>{currentObservation?.visible}</p></div>}{showingRecord && activeEvidence.caveat && <p className="paper-caveat">{activeEvidence.caveat}</p>}</div>
+              {showingRecord && activeEvidence.annotation && <div className="margin-note"><small>手记批注</small><p>{activeEvidence.annotation}</p></div>}
               <div className="panel-controls">{showingRecord && !collected.includes(activeEvidence.id) && <button type="button" className="collect-button" onClick={() => { playClick(); collect(activeEvidence.id); }}>记入手记 <span aria-hidden="true">＋</span></button>}{collected.includes(activeEvidence.id) && <span className="collected-label">✓ 已记录</span>}<button type="button" className="return-button" onClick={closePanel}>返回房间</button></div>
             </div>}
           </div>
@@ -329,7 +333,15 @@ export default function Investigation() {
         {introOpen && <div className={`opening-backdrop opening-backdrop--${openingStep}`}>
           {openingStep === "title" && <div className="cover-plate" aria-hidden="true"><div className="cover-ghost-controls" /></div>}
           <div ref={introRef} className="opening-content" role="dialog" aria-modal="true" aria-labelledby="opening-title">
-            {openingStep === "title" && <div className="opening-title-screen"><h1 id="opening-title" className="cover-accessible-title">ECHOES — 最后一段传输</h1>{hasProgress && <button type="button" className="cover-continue-hit" onClick={() => setOpeningStep("game")} aria-label="继续游戏，回到上次调查进度">继续游戏</button>}<button type="button" ref={startButtonRef} className="cover-start-hit" onClick={restartGame} aria-label={hasProgress ? "重新开始，从头观看案件回放" : "开始案件，观看案件回放"} /><button type="button" className="cover-sound-hit" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => void toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button></div>}
+            {openingStep === "title" && <div className="opening-title-screen"><h1 id="opening-title" className="cover-accessible-title">ECHOES — 最后一段传输</h1>{hasProgress && <button type="button" className="cover-continue-hit" onClick={() => setOpeningStep("game")} aria-label="继续游戏，回到上次调查进度">继续游戏</button>}<button type="button" ref={startButtonRef} className="cover-start-hit" onClick={restartGame} aria-label={hasProgress ? "重新开始，从头阅读委托信" : "开始案件，阅读委托信"} /><button type="button" className="cover-sound-hit" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => void toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button></div>}
+            {openingStep === "letter" && <div className="opening-letter">
+              <span className="opening-eyebrow">{commissionLetter.eyebrow}</span>
+              <div className="letter-paper" role="article" aria-label="委托信">
+                {commissionLetter.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+                <p className="letter-postscript">{commissionLetter.postscript}</p>
+              </div>
+              <div className="recap-actions"><button type="button" className="opening-secondary" onClick={() => setOpeningStep("guide")}>跳过引言</button><button type="button" ref={startButtonRef} className="opening-primary" onClick={nextOpening}>读信之后 <span aria-hidden="true">→</span></button></div>
+            </div>}
             {openingStep === "recap" && <div key={recapIndex} className="opening-recap"><span className="opening-eyebrow">案件回放 · {String(recapIndex + 1).padStart(2, "0")} / 03</span><div className="recap-frame"><span className="recap-time">{caseRecap[recapIndex].time}</span><h2 id="opening-title">{caseRecap[recapIndex].line}</h2><p>{caseRecap[recapIndex].detail}</p></div><div className="recap-actions"><button type="button" className="opening-secondary" onClick={() => setOpeningStep("guide")}>跳过回放</button><button type="button" ref={startButtonRef} className="opening-primary" onClick={nextOpening}>{recapIndex === caseRecap.length - 1 ? "前往调查" : "继续回放"} <span aria-hidden="true">→</span></button></div></div>}
             {openingStep === "guide" && <div className="opening-guide"><span className="opening-eyebrow">案件 01 / 调查指南</span><h2 id="opening-title">如何调查这间房间</h2><div className="opening-steps"><p><strong>观察物件</strong>移动鼠标寻找可检查之处；触屏可直接点击物件，打开近景。</p><p><strong>比较时间</strong>返回房间后切换右下角的事发前、播出中、事发后。键盘 1 / 2 / 3 也可切换。</p><p><strong>回看手记</strong>右上角查看已观察的物件及找到的线索。</p></div><button type="button" ref={startButtonRef} className="opening-primary" onClick={closeIntro}>进入广播室 <span aria-hidden="true">↗</span></button></div>}
           </div>
