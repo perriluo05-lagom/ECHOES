@@ -61,6 +61,8 @@ function TemporalStateController({ phase, onChange }: { phase: Phase; onChange: 
 
 export default function Investigation() {
   const { phase, selected, archiveOpen, collected, observed, newEvidence, connected, setPhase, inspect, closeInspection, setArchiveOpen, collect, observe, connect, dismissNewEvidence } = useInvestigation();
+  const observedInPhase = observed[phase] ?? [];
+  const observedTotal = Object.values(observed).reduce((count, list) => count + (list?.length ?? 0), 0);
   const [openingStep, setOpeningStep] = useState<OpeningStep>("title");
   const [recapIndex, setRecapIndex] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
@@ -79,7 +81,7 @@ export default function Investigation() {
   const observedObject = selected ? hotspots.find((spot) => spot.id === selected) : null;
   const observedArea = observedObject ? hotspotArea(observedObject, phase) : null;
   const currentObservation = selected ? sceneObservations[selected][phase] : null;
-  const hasProgress = observed.length > 0 || collected.length > 0 || connected.length > 0;
+  const hasProgress = observedTotal > 0 || collected.length > 0 || connected.length > 0;
   const availableConnections = evidenceConnections.filter((link) => link.required.every((id) => collected.includes(id)));
   const pendingConnections = availableConnections.filter((link) => !connected.includes(link.id));
   const madeConnections = evidenceConnections.filter((link) => connected.includes(link.id));
@@ -234,11 +236,11 @@ export default function Investigation() {
       <div className="rotate-prompt" role="status"><span className="rotate-symbol" aria-hidden="true">▣</span><strong>请横屏游玩</strong><span>旋转设备，进入 ECHOES 的调查现场。</span></div>
       <div className="game-stage">
         <div className="game-world" inert={introOpen}>
-        <GameScene phase={phase} collected={collected} observed={observed} onInspect={openEvidence} />
+        <GameScene phase={phase} collected={collected} observed={observedInPhase} onInspect={openEvidence} />
 
         <div className="game-hud" aria-label="游戏界面">
           <div className="hud-case"><strong>ECHOES</strong><span className="hud-case-meta"><span>案件 01 · 最后一段传输</span></span></div>
-          <div className="hud-actions" role="group" aria-label="声音、玩法、手记及返回封面"><button type="button" className="hud-sound" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => void toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button><button type="button" ref={helpButtonRef} className="hud-help" title="玩法说明" onClick={() => setOpeningStep("guide")} aria-label="玩法说明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.3-1.7 2.7" /><path d="M12 17.5h.01" /></svg></button><button type="button" ref={archiveButtonRef} className="hud-archive" title="调查手记" onClick={(event) => { triggerRef.current = event.currentTarget; setArchiveOpen(true); }} aria-label={`打开调查手记，已观察${observed.length}处，已归档${collected.length}条`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3V3Z" /><path d="M8 21a3 3 0 0 1 0-6h11M9 8h6M9 11h5" /></svg>{observed.length > 0 && <span className="hud-count">{observed.length}</span>}</button><button type="button" className="hud-return" title="返回封面" onClick={() => { playClick(); setOpeningStep("title"); }} aria-label="返回封面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button></div>
+          <div className="hud-actions" role="group" aria-label="声音、玩法、手记及返回封面"><button type="button" className="hud-sound" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => void toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button><button type="button" ref={helpButtonRef} className="hud-help" title="玩法说明" onClick={() => setOpeningStep("guide")} aria-label="玩法说明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.3-1.7 2.7" /><path d="M12 17.5h.01" /></svg></button><button type="button" ref={archiveButtonRef} className="hud-archive" title="调查手记" onClick={(event) => { triggerRef.current = event.currentTarget; setArchiveOpen(true); }} aria-label={`打开调查手记，已观察${observedTotal}处，已归档${collected.length}条`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3V3Z" /><path d="M8 21a3 3 0 0 1 0-6h11M9 8h6M9 11h5" /></svg>{observedTotal > 0 && <span className="hud-count">{observedTotal}</span>}</button><button type="button" className="hud-return" title="返回封面" onClick={() => { playClick(); setOpeningStep("title"); }} aria-label="返回封面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button></div>
           <div className="hud-footer"><div className="hud-location">铆湾 · 广播室 <small>调查重建 / 非监控画面</small></div></div>
           <TemporalStateController phase={phase} onChange={switchPhase} />
         </div>
@@ -247,10 +249,10 @@ export default function Investigation() {
           <div ref={dialogRef} className="game-panel" role="dialog" aria-modal="true" aria-label={archiveOpen ? "调查手记" : `${showingRecord ? activeEvidence?.title : observedObject?.label}检查详情`} tabIndex={-1}>
             <div className="panel-bar"><span>{archiveOpen ? "调查手记 / 档案" : `局部观察 / ${selected}`}</span><button type="button" className="panel-close" onClick={closePanel} aria-label="关闭面板">×</button></div>
             {archiveOpen ? <div className="panel-body">
-              <span className="panel-kicker">已观察 {observed.length} / 7 · 已归档 {collected.length}</span>
+              <span className="panel-kicker">已观察 {observedTotal} / 7 · 已归档 {collected.length}</span>
               <h2>调查手记</h2>
               <p className="panel-lead">已查看的物件会留在手记中。</p>
-              <div className="archive-list">{observed.length ? observed.map((id) => <button type="button" key={id} onClick={(event) => openEvidence(id, event.currentTarget, true)}><span className="archive-glyph" aria-hidden="true">◇</span><span><strong>{hotspots.find((spot) => spot.id === id)?.label}</strong><small>{collected.includes(id) ? "已记录 · 返回对应时间片检查" : "已观察"}</small></span><span className="archive-arrow" aria-hidden="true">↗</span></button>) : <p className="archive-empty">还没有观察记录。返回房间，试着靠近一件物品。</p>}</div>
+              <div className="archive-list">{observedTotal ? phases.flatMap((item) => (observed[item.id] ?? []).map((id) => ({ id, phase: item.id, label: item.label }))).map(({ id, phase: seenPhase, label }) => <button type="button" key={`${seenPhase}-${id}`} onClick={(event) => { openEvidence(id, event.currentTarget, true); switchPhase(seenPhase); }}><span className="archive-glyph" aria-hidden="true">◇</span><span><strong>{hotspots.find((spot) => spot.id === id)?.label}</strong><small>{label} · {collected.includes(id) ? "已记录" : "已观察"}</small></span><span className="archive-arrow" aria-hidden="true">↗</span></button>) : <p className="archive-empty">还没有观察记录。返回房间，试着靠近一件物品。</p>}</div>
               <div className="connection-board"><h3>线索连接</h3>{madeConnections.map((link) => <p role="status" key={link.id} className="connection-result">{link.finding}</p>)}{pendingConnections.length ? pendingConnections.map((link) => <div key={link.id} className="connection-row"><p>{link.required.map((id) => evidence[id].title).join(" + ")}</p><button type="button" className="connection-action" onClick={() => { playClick(); connect(link.id); }}>连接</button></div>) : !madeConnections.length && <p>收集到相关线索后，这里会出现可以连接的组合。</p>}</div>
             </div> : activeEvidence && observedObject && observedArea && <div className="panel-body">
               <span className="panel-kicker">{observedObject.label} · {phaseInfo.label} {phaseInfo.time}</span>
