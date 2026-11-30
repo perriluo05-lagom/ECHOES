@@ -138,14 +138,15 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .opening-title-actions, .recap-actions { display: flex; align-items: center; flex-wrap: wrap; gap: clamp(12px, 1.6cqw, 22px); }
 .opening-primary, .opening-sound, .opening-secondary { min-height: 44px; padding: .75em 1.2em; border: 1px solid #edd2a5; font-size: clamp(12px, 1.05cqw, 17px); }
 .opening-primary { display: inline-flex; align-items: center; gap: 2em; color: #172c29; background: #efd4a6; font-weight: 600; }
-.opening-primary:hover { background: #ffe5b8; }
+.opening-primary:hover, .opening-primary:focus-visible { background: #ffe5b8; }
+.opening-primary:focus-visible { outline: none; }
 .opening-sound, .opening-secondary { color: #f2debb; background: #142a2aa6; }
 .opening-sound:hover, .opening-secondary:hover { background: #345047; }
 .opening-recap { width: 100%; animation: opening-reveal .65s ease both; }
 .opening-backdrop--recap .opening-eyebrow, .opening-backdrop--recap .recap-time { text-shadow: 0 2px 12px #000e; }
 .recap-frame { min-height: 23cqw; padding: 2.3cqw 1cqw 2cqw; border-top: 1px solid #e0bc8059; border-bottom: 1px solid #e0bc8059; margin: 1.5cqw 0 1.4cqw; }
 .recap-time { color: #e8c795; font-size: clamp(12px, 1.05cqw, 17px); letter-spacing: .1em; }
-.recap-frame h2 { max-width: 20em; font-size: clamp(25px, 3.3cqw, 54px); font-weight: 600; line-height: 1.45; margin: .75em 0 .5em; }
+.recap-frame h2 { max-width: none; font-size: clamp(25px, 3.3cqw, 54px); font-weight: 600; line-height: 1.45; margin: .75em 0 .5em; white-space: nowrap; }
 .recap-frame p { max-width: 40em; color: #f2e3c7; font-size: clamp(15px, 1.45cqw, 23px); line-height: 1.65; margin: 0; }
 .opening-guide { width: 100%; padding: 1.2cqw 1cqw; animation: opening-reveal .45s ease both; }
 .opening-guide h2 { font-size: clamp(26px, 3cqw, 46px); font-weight: 600; line-height: 1.3; margin: .4em 0 .6em; }
@@ -196,7 +197,6 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 @media (max-width: 950px) and (orientation: landscape) {
   .game-panel { width: min(70%, 620px); }
   .temporal-controller { width: max(30cqw, 230px); }
-  .hud-case-meta small { display: none; }
   .controller-heading { margin-bottom: .35cqw; }
   .temporal-option, .hud-archive, .hud-help, .hud-sound, .panel-close, .collect-button, .return-button { min-height: 44px; }
   .hud-actions button { width: 34px; height: 34px; min-height: 34px; }
@@ -210,7 +210,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
   .opening-steps p { font-size: clamp(12px, 1.4cqw, 14px); line-height: 1.65; }
   .opening-disclaimer { margin: .7cqw 0; font-size: 12px; line-height: 1.6; }
   .recap-frame { min-height: 0; padding: 1.3cqw 1cqw; }
-  .recap-frame h2 { margin: .4em 0; font-size: clamp(23px, 3cqw, 36px); }
+  .recap-frame h2 { margin: .4em 0; font-size: clamp(23px, 3cqw, 36px); white-space: normal; }
   .recap-frame p { font-size: clamp(12px, 1.5cqw, 16px); }
   .archive-list button { min-height: 44px; }
 }
