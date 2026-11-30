@@ -167,3 +167,79 @@ Eli／Ada／Ren 本案不出场，仅以笔迹、手续、登记等痕迹存在�
 - 证据道具特写图（延续案件01决定：E8—E12 全部以文字小样＋HTML 纸面排版呈现）；
 - 人物立绘（信使、值班员均不出场）；
 - 追踪者相关画面（保持不出场）。
+
+### 9.1 AI 生图 Prompt（可直接粘贴）
+
+> **使用顺序（重要）：**先生成【图3·调查时·夜】作为母版 → 用图生图/参考图功能（重绘幅度 0.25—0.35，或构图参考模式）＋对应状态 prompt 派生图1、图2。纯文字 prompt 无法保证三图同机位，必须走母版派生流程。若工具支持固定 seed，全程锁定同一 seed。
+
+#### 图3 · 母版：调查时（当晚）【先生成这张】
+
+**English：**
+
+```text
+Hand-painted graphic noir illustration, retro industrial interior of a small railway station parcel deposit office at night, fixed frontal eye-level camera, 16:9 wide shot. Left: an old wooden counter with a glass countertop, a closed ledger book on top, a small folded note pressed under the glass. Center-right: a wall of dark green metal deposit lockers in four columns and three rows with small brass number plates, locker 07 at middle height near the visual center, its door closed. Above the lockers, a framed paper train timetable hangs on the wall. Bottom foreground: a worn wooden waiting bench. Ceiling: a single warm yellow hanging lamp as the main light source, casting a soft pool of light. Background: a heavy door and a tall window, faint platform lamps and rail tracks visible outside in the dark. Warm amber highlights against deep teal-gray shadows, dramatic chiaroscuro, subtle film grain, muted vintage palette, clean spatial depth, no people.
+```
+
+**中文（适用于即梦/可灵/通义万相等）：**
+
+```text
+手绘graphic noir插画，复古工业风格，小型火车站包裹寄存处室内，夜晚。正面平视固定镜头，16:9横幅。左侧：旧木质柜台，玻璃台面，台面上一本合着的登记簿，玻璃下压着一张折叠的小便笺。中右：深绿色金属寄存柜墙，四列三行，小铜质编号牌，07号柜位于中间高度、接近视觉中心，柜门关闭。柜阵列上方墙面挂着木框纸质班次时刻表。前景下方：一张有磨损的木质候车长椅。天花板：一盏暖黄色长明吊灯，主光源，投下柔和光池。背景：一扇厚重的门和一扇高窗，黑暗中隐约可见站台灯与铁轨。暖琥珀高光对深青灰阴影，戏剧化明暗，轻微胶片颗粒，低饱和复古色调，清晰空间层次，无人物。
+```
+
+#### 图1 · 存入时（07:12）【母版派生】
+
+**English：**
+
+```text
+Same scene, same camera, same composition. Early morning 07:12. Cold blue-gray dawn light streams through the tall window and the door, long soft shadows across the floor. Locker 07 stands open, a cloth-wrapped parcel silhouette visible inside its dark compartment. On the counter, the ledger book lies open to a fresh page. The hanging lamp is unlit. Everything else unchanged.
+```
+
+**中文：**
+
+```text
+同一场景，同一镜头，同一构图。清晨07:12。冷蓝灰的晨光从高窗和门斜射进来，地面拖出长长的柔和阴影。07号柜柜门敞开，柜格深处有一个布包裹的轮廓。柜台上的登记簿摊开在新的一页。吊灯未点亮。其余一切不变。
+```
+
+#### 图2 · 取出时（07:40）【母版派生】
+
+**English：**
+
+```text
+Same scene, same camera, same composition. Morning 07:40. Pale gold morning light, brighter and warmer than dawn. Locker 07 half-open, its compartment empty. The open ledger page now shows several handwritten lines. The hanging lamp is unlit. Everything else unchanged.
+```
+
+**中文：**
+
+```text
+同一场景，同一镜头，同一构图。早晨07:40。淡金色的晨光，比黎明更亮更暖。07号柜柜门半开，柜格已空。摊开的登记簿页面上多了几行手写字迹。吊灯未点亮。其余一切不变。
+```
+
+#### 图4 · 封面（可选）
+
+**English：**
+
+```text
+Hand-painted graphic noir illustration, exterior of a small railway station parcel deposit office at night, warm light spilling from its window onto the platform, rail tracks leading into darkness, deep teal-gray night sky with a faint amber glow on the horizon, retro industrial signage shapes without readable text, muted vintage palette, subtle film grain, no people, 16:9, empty space in the lower center for title typography.
+```
+
+#### 图5 · 回放背景（可选）
+
+**English：**
+
+```text
+Hand-painted graphic noir illustration, railway tracks outside a small industrial city station at dawn, thin morning fog, low-saturation cold blue-gray palette with a faint warm horizon, telephone poles and distant factory silhouettes, quiet and empty, subtle film grain, no people, 16:9.
+```
+
+#### 通用负面提示词（Negative Prompt）
+
+```text
+people, person, human, figure, photorealistic, 3D render, anime, cartoon, watermark, logo, signature, blurry, distorted perspective, fisheye, cluttered, oversaturated, extra doors, duplicated lockers
+```
+
+#### 参数与注意事项
+
+- **比例：**16:9（Midjourney 加 `--ar 16:9`；建议分辨率 ≥1672×941）。
+- **编号牌数字：**"07"可能被生成乱码——不影响热点交互（坐标独立于图片），可后期贴牌修正或接受近似。
+- **登记簿字迹：**prompt 中的"handwritten lines"会生成不可读的伪文字，这正是需要的（避免乱码真文字）。
+- **一致性检查：**三张图生成后并排核对——柜台、柜阵列、时刻表、长椅、吊灯、门窗的位置必须一致；不一致就重跑派生，不要手动修图凑合。
+- **权利：**生成后记录工具与版本、prompt、日期，标 **NEEDS REVIEW**，登记进 [ASSET_PROVENANCE.md](ASSET_PROVENANCE.md)。
