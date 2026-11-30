@@ -54,7 +54,7 @@ function TemporalStateController({ phase, onChange }: { phase: Phase; onChange: 
   );
 }
 
-export default function Investigation() {
+export default function Case01Investigation() {
   const { phase, selected, archiveOpen, collected, observed, newEvidence, connected, timelineOrder, timelineSolved, hintLevel, answers, gameFinished, setPhase, inspect, closeInspection, setArchiveOpen, collect, observe, connect, setTimelineOrder, solveTimeline, requestHint, answerQuestion, finishGame, dismissNewEvidence } = useInvestigation();
   const [activeTab, setActiveTab] = useState<"archive" | "timeline" | "deduction">("archive");
   const [timelineFeedback, setTimelineFeedback] = useState<string | null>(null);
@@ -75,10 +75,10 @@ export default function Investigation() {
   const archiveButtonRef = useRef<HTMLButtonElement>(null);
   const phaseInfo = phases.find((item) => item.id === phase)!;
   const activeEvidence = selected ? evidence[selected] : null;
-  const showingRecord = activeEvidence?.discoverableIn.includes(phase) ?? false;
+  const showingRecord = activeEvidence?.discoverableIn.includes(phase as Phase) ?? false;
   const observedObject = selected ? hotspots.find((spot) => spot.id === selected) : null;
-  const observedArea = observedObject ? hotspotArea(observedObject, phase) : null;
-  const currentObservation = selected ? sceneObservations[selected][phase] : null;
+  const observedArea = observedObject ? hotspotArea(observedObject, phase as Phase) : null;
+  const currentObservation = selected ? sceneObservations[selected][phase as Phase] : null;
   const hasProgress = observedTotal > 0 || collected.length > 0 || connected.length > 0;
   const availableConnections = evidenceConnections.filter((link) => link.required.every((id) => collected.includes(id)));
   const pendingConnections = availableConnections.filter((link) => !connected.includes(link.id));
@@ -270,13 +270,13 @@ export default function Investigation() {
       <div className="rotate-prompt" role="status"><span className="rotate-symbol" aria-hidden="true">▣</span><strong>请横屏游玩</strong><span>旋转设备，进入 ECHOES 的调查现场。</span></div>
       <div className="game-stage">
         <div className="game-world" inert={introOpen}>
-        <GameScene phase={phase} collected={collected} observed={observedInPhase} onInspect={openEvidence} />
+        <GameScene phase={phase as Phase} collected={collected} observed={observedInPhase} onInspect={openEvidence} />
 
         <div className="game-hud" aria-label="游戏界面">
           <div className="hud-case"><strong>ECHOES</strong><span className="hud-case-meta"><span>案件 01 · 最后一段传输</span></span></div>
           <div className="hud-actions" role="group" aria-label="声音、玩法、手记及返回封面"><button type="button" className="hud-sound" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => void toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button><button type="button" ref={helpButtonRef} className="hud-help" title="玩法说明" onClick={() => setOpeningStep("guide")} aria-label="玩法说明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.3-1.7 2.7" /><path d="M12 17.5h.01" /></svg></button><button type="button" ref={archiveButtonRef} className="hud-archive" title="调查手记" onClick={(event) => { triggerRef.current = event.currentTarget; setArchiveOpen(true); }} aria-label={`打开调查手记，已观察${observedTotal}处，已归档${collected.length}条`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3V3Z" /><path d="M8 21a3 3 0 0 1 0-6h11M9 8h6M9 11h5" /></svg>{observedTotal > 0 && <span className="hud-count">{observedTotal}</span>}</button><button type="button" className="hud-return" title="返回封面" onClick={() => { playClick(); setOpeningStep("title"); }} aria-label="返回封面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button></div>
           <div className="hud-footer"><div className="hud-location">铆湾 · 广播室 <small>调查重建 / 非监控画面</small></div></div>
-          <TemporalStateController phase={phase} onChange={switchPhase} />
+          <TemporalStateController phase={phase as Phase} onChange={switchPhase} />
         </div>
 
         {(selected || archiveOpen) && <div className="game-overlay" onPointerDown={(event) => { if (event.target === event.currentTarget) closePanel(); }}>

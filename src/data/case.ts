@@ -1,5 +1,6 @@
 export type Phase = "before" | "during" | "after";
-export type EvidenceId = "E1" | "E2" | "E3" | "E4" | "E5" | "E6" | "E7";
+// Evidence ids span the whole series: E1—E7 belong to case 01, E8—E12 to case 02.
+export type EvidenceId = string;
 
 export const phases: { id: Phase; label: string; time: string; lead: string }[] = [
   { id: "before", label: "事发前", time: "23:58", lead: "录音已经就位。这一晚的记录，还没有开始写。" },

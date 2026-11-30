@@ -1,75 +1,87 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { EvidenceId, Phase } from "@/data/case";
 
-// Observation is per phase: seeing an object at 00:08 does not mean it was seen at 23:58.
-type InvestigationState = {
-  phase: Phase;
-  selected: EvidenceId | null;
+// Generic per-case investigation state. Phases and evidence ids are plain strings;
+// each case's data layer defines its own unions. Observation stays per phase:
+// seeing an object at 07:12 does not mean it was seen at 07:40.
+type CaseState = {
+  phase: string;
+  selected: string | null;
   archiveOpen: boolean;
-  collected: EvidenceId[];
-  observed: Partial<Record<Phase, EvidenceId[]>>;
-  newEvidence: EvidenceId | null;
+  collected: string[];
+  observed: Partial<Record<string, string[]>>;
+  newEvidence: string | null;
   connected: string[];
   timelineOrder: string[];
   timelineSolved: boolean;
   hintLevel: Partial<Record<string, number>>;
   answers: Partial<Record<string, number>>;
+  // Hidden evidence found across the case (series variable V1).
+  hiddenFound: string[];
   gameFinished: boolean;
-  setPhase: (phase: Phase) => void;
-  inspect: (id: EvidenceId) => void;
+  setPhase: (phase: string) => void;
+  inspect: (selected: string | null) => void;
   closeInspection: () => void;
   setArchiveOpen: (open: boolean) => void;
-  collect: (id: EvidenceId) => void;
-  observe: (id: EvidenceId) => void;
+  collect: (id: string) => void;
+  observe: (id: string) => void;
   connect: (id: string) => void;
   setTimelineOrder: (order: string[]) => void;
   solveTimeline: () => void;
   requestHint: (topic: string) => void;
   answerQuestion: (id: string, option: number) => void;
+  findHidden: (id: string) => void;
   finishGame: () => void;
   dismissNewEvidence: () => void;
 };
 
-export const useInvestigation = create<InvestigationState>()(persist((set) => ({
-  phase: "after",
-  selected: null,
-  archiveOpen: false,
-  collected: [],
-  observed: {},
-  newEvidence: null,
-  connected: [],
-  timelineOrder: [],
-  timelineSolved: false,
-  hintLevel: {},
-  answers: {},
-  gameFinished: false,
-  setPhase: (phase) => set({ phase, selected: null, archiveOpen: false, newEvidence: null }),
-  inspect: (selected) => set({ selected, archiveOpen: false, newEvidence: null }),
-  closeInspection: () => set({ selected: null }),
-  setArchiveOpen: (archiveOpen) => set({ archiveOpen, selected: null, newEvidence: null }),
-  collect: (id) => set((state) => state.collected.includes(id)
-    ? { newEvidence: null }
-    : { collected: [...state.collected, id], newEvidence: id }),
-  observe: (id) => set((state) => {
-    const phase = state.phase;
-    const seen = state.observed[phase] ?? [];
-    return seen.includes(id) ? state : { observed: { ...state.observed, [phase]: [...seen, id] } };
-  }),
-  connect: (id) => set((state) => state.connected.includes(id) ? state : { connected: [...state.connected, id] }),
-  setTimelineOrder: (order) => set({ timelineOrder: order }),
-  solveTimeline: () => set({ timelineSolved: true }),
-  requestHint: (topic) => set((state) => {
-    const current = state.hintLevel[topic] ?? 0;
-    return { hintLevel: { ...state.hintLevel, [topic]: current + 1 } };
-  }),
-  answerQuestion: (id, option) => set((state) => ({ answers: { ...state.answers, [id]: option } })),
-  finishGame: () => set({ gameFinished: true }),
-  dismissNewEvidence: () => set({ newEvidence: null }),
-}), {
-  name: "echoes-investigation-v4",
-  version: 4,
-  storage: createJSONStorage(() => localStorage),
-  skipHydration: true,
-  partialize: ({ phase, observed, collected, connected, timelineOrder, timelineSolved, hintLevel, answers, gameFinished }) => ({ phase, observed, collected, connected, timelineOrder, timelineSolved, hintLevel, answers, gameFinished }),
-}));
+export function createInvestigationStore(storageName: string, version: number) {
+  return create<CaseState>()(persist((set) => ({
+    phase: "night",
+    selected: null,
+    archiveOpen: false,
+    collected: [],
+    observed: {},
+    newEvidence: null,
+    connected: [],
+    timelineOrder: [],
+    timelineSolved: false,
+    hintLevel: {},
+    answers: {},
+    hiddenFound: [],
+    gameFinished: false,
+    setPhase: (phase) => set({ phase, selected: null, archiveOpen: false, newEvidence: null }),
+    inspect: (selected) => set({ selected, archiveOpen: false, newEvidence: null }),
+    closeInspection: () => set({ selected: null }),
+    setArchiveOpen: (archiveOpen) => set({ archiveOpen, selected: null, newEvidence: null }),
+    collect: (id) => set((state) => state.collected.includes(id)
+      ? { newEvidence: null }
+      : { collected: [...state.collected, id], newEvidence: id }),
+    observe: (id) => set((state) => {
+      const phase = state.phase;
+      const seen = state.observed[phase] ?? [];
+      return seen.includes(id) ? state : { observed: { ...state.observed, [phase]: [...seen, id] } };
+    }),
+    connect: (id) => set((state) => state.connected.includes(id) ? state : { connected: [...state.connected, id] }),
+    setTimelineOrder: (order) => set({ timelineOrder: order }),
+    solveTimeline: () => set({ timelineSolved: true }),
+    requestHint: (topic) => set((state) => {
+      const current = state.hintLevel[topic] ?? 0;
+      return { hintLevel: { ...state.hintLevel, [topic]: current + 1 } };
+    }),
+    answerQuestion: (id, option) => set((state) => ({ answers: { ...state.answers, [id]: option } })),
+    findHidden: (id) => set((state) => state.hiddenFound.includes(id) ? state : { hiddenFound: [...state.hiddenFound, id] }),
+    finishGame: () => set({ gameFinished: true }),
+    dismissNewEvidence: () => set({ newEvidence: null }),
+  }), {
+    name: storageName,
+    version,
+    storage: createJSONStorage(() => localStorage),
+    skipHydration: true,
+    partialize: ({ phase, observed, collected, connected, timelineOrder, timelineSolved, hintLevel, answers, hiddenFound, gameFinished }) => ({ phase, observed, collected, connected, timelineOrder, timelineSolved, hintLevel, answers, hiddenFound, gameFinished }),
+  }));
+}
+
+// Case 01 keeps its legacy storage key so existing player progress survives the refactor.
+export const useInvestigation = createInvestigationStore("echoes-investigation-v4", 4);
+export const useCase02Investigation = createInvestigationStore("echoes-case02-v1", 1);
