@@ -1,5 +1,5 @@
 export type Phase = "before" | "during" | "after";
-export type EvidenceId = "E1" | "E2" | "E3" | "E4" | "E5";
+export type EvidenceId = "E1" | "E2" | "E3" | "E4" | "E5" | "E6" | "E7";
 
 export const phases: { id: Phase; label: string; time: string; lead: string }[] = [
   { id: "before", label: "事发前", time: "23:58", lead: "录音已就位。房间还没有留下那晚的完整记录。" },
@@ -17,12 +17,38 @@ export type Evidence = {
   discoverableIn: Phase[];
 };
 
-export const evidenceConnections = [{
-  id: "recording-match",
-  required: ["E1", "E2"] as const,
-  finding: "两份记录里，相同的一句话后紧跟着同一声金属短碰。00:11 听到 Eli 的声音，并不意味着他当时还站在话筒前。",
-  status: "待素材核验：本连接使用案件圣经已批准的文字小样，尚未有独立声音原件。",
-}] as const;
+export const evidenceConnections = [
+  {
+    id: "recording-match",
+    required: ["E1", "E2"] as const,
+    finding: "两份记录里，相同的一句话后紧跟着同一声金属短碰。00:11 听到 Eli 的声音，并不意味着他当时还站在话筒前。",
+    status: "待素材核验：本连接使用案件圣经已批准的文字小样，尚未有独立声音原件。",
+  },
+  {
+    id: "switch-plan",
+    required: ["E1", "E3"] as const,
+    finding: "监听记录里 00:03 的声音变化，与定时卡上预设的切换时刻一致。播出切换是事先安排的，不是设备故障。",
+    status: "待素材核验：定时卡为文字小样，尚无实物照片。",
+  },
+  {
+    id: "exit-plan",
+    required: ["E4", "E5"] as const,
+    finding: "便笺写明 Eli 计划从检修道离开，封条也确实断开了。计划与痕迹相互印证，但无法证明走出这扇门的就是 Eli 本人。",
+    status: "待素材核验：封条与便笺均为文字小样。",
+  },
+  {
+    id: "motive",
+    required: ["E5", "E6"] as const,
+    finding: "Eli 留下便笺说要带走记录原件，而禁播指示说明台内不允许播出这些内容。他带走原件，是为了绕开台内的限制。",
+    status: "待素材核验：两份文书均为文字小样。",
+  },
+  {
+    id: "resignation-doubt",
+    required: ["E5", "E7"] as const,
+    finding: "通知说 Eli 已经辞职，但便笺显示他计划离开时仍要回来处理记录。两种说法对不上，辞职的说法需要更多材料才能成立。",
+    status: "待素材核验：通知与便笺均为文字小样。",
+  },
+] as const;
 
 export const evidence: Record<EvidenceId, Evidence> = {
   E1: {
@@ -45,8 +71,8 @@ export const evidence: Record<EvidenceId, Evidence> = {
     caveat: "带盒标签只是登记；同一短句与偶发碰响的组合才值得与播出记录比对。",
   },
   E3: {
-    id: "E3", title: "接线与定时卡", source: "右侧 · 调音台", summary: "接线和定时设定目前只有案件草稿，尚不能从图上的旋钮判断具体设置。",
-    discoverableIn: [], // Mixing console is visible; the original routing card is not identifiable.
+    id: "E3", title: "接线与定时卡", source: "右侧 · 调音台", summary: "卡槽里留着一张操作卡，写明了切换的时刻。",
+    discoverableIn: ["after"], // Playable text mockup per approved Case Bible; no physical card photo exists.
     sections: [
       { label: "预设切换", value: "00:03 接入辅助节目输入；00:20 结束。" },
       { label: "线路", value: "话筒输入 → 辅助节目输入 → 台呼。签记：May。" },
@@ -54,23 +80,41 @@ export const evidence: Record<EvidenceId, Evidence> = {
     caveat: "纸上有预设，不等于仅凭这张纸就能证明机器按预设运行。",
   },
   E4: {
-    id: "E4", title: "检修出口的封条", source: "左墙 · 候选侧门", summary: "封条留下一个可见的变化；变化发生的时刻尚无可核验的依据。",
-    discoverableIn: [], // The pictured door has no verifiable seal or event chart.
+    id: "E4", title: "检修出口的封条", source: "左墙 · 检修出口", summary: "门上的封条断开了。它说明门被打开过，但说明不了是谁、什么时候。",
+    discoverableIn: ["after"], // Playable text mockup; seal timing evidence is still a design proposal.
     sections: [
-      { label: "事前记录 · 待核", value: "23:58 的封条完好检查目前只有案件草稿记载；原始检查纸件尚未制作或验证。" },
+      { label: "事前检查", value: "23:58 的检查记录写明封条完好。" },
       { label: "次日所见", value: "封条已经断开，弹簧门现在是关着的。" },
-      { label: "待验证", value: "控制台的双轨走纸是一项候选方案，尚不能把约 00:06 当作已确认的开门时刻。" },
+      { label: "走纸记录", value: "控制台的走纸在辅助输入接通期间记下了一次门触点变化；该装置方案仍待最终核验。" },
     ],
     caveat: "封条只能说明门曾被打开，无法识别是谁、何时通过。",
   },
   E5: {
     id: "E5", title: "留置便笺", source: "桌面 · 纸夹", summary: "Eli 留给 May 的一段文字，说明他想怎样行动。",
-    discoverableIn: [], // The desk paper cannot yet be identified as Eli's note.
+    discoverableIn: ["after"], // Playable text mockup per approved Case Bible.
     sections: [
       { label: "便笺原文", value: "“备用段接上后，我带记录原件走检修道。不要在节目里说接收人的名字。”" },
       { label: "落款", value: "Eli" },
     ],
     caveat: "计划不等于已经执行；还需要其他来源说明房间实际发生了什么。",
+  },
+  E6: {
+    id: "E6", title: "禁播指示与记录副本", source: "左墙 · 档案抽屉", summary: "抽屉里有两份文件：一份禁播指示，一份排放记录的台内副本。",
+    discoverableIn: ["after"], // Playable text mockup per approved Case Bible.
+    sections: [
+      { label: "禁播指示", value: "22:50，Ada 签发：未经核验的内容，不得在节目中播出。" },
+      { label: "记录副本", value: "旧厂房排放异常的台内副本；注明原件由 Eli 保管。" },
+    ],
+    caveat: "副本说明台内知道这份记录，不能证明厂房违法，也不能证明 Ada 知道离台计划。",
+  },
+  E7: {
+    id: "E7", title: "已辞职通知", source: "后墙 · 通知栏", summary: "00:25 之后贴出的一纸通知，声称 Eli 已经辞职。",
+    discoverableIn: ["after"], // Playable text mockup per approved Case Bible.
+    sections: [
+      { label: "通知原文", value: "“Eli 已于今日辞职，即日起不再担任本台深夜节目主持人。”" },
+      { label: "签发", value: "台站管理方，00:25 后发布；未附辞职信或交接记录。" },
+    ],
+    caveat: "通知只是一份声称；缺少附件说明它无法自证，不能据此断言辞职是伪造的。",
   },
 };
 
@@ -118,15 +162,27 @@ export const sceneObservations: Record<EvidenceId, Record<Phase, SceneObservatio
     during: { visible: "纸页还在原处，没有人动过。" },
     after: { visible: "纸张仍在原处，桌面保持原样。" },
   },
+  E6: {
+    before: { visible: "档案抽屉关着，拉手上有磨损的痕迹。" },
+    during: { visible: "抽屉仍关着。" },
+    after: { visible: "抽屉半开，里面放着两份对折的文件。" },
+  },
+  E7: {
+    before: { visible: "后墙的公告栏空着。" },
+    during: { visible: "公告栏还空着。" },
+    after: { visible: "公告栏上多了一张公文纸，图钉还亮着。" },
+  },
 };
 
 // Night coordinates measured on 1672×941; daytime overrides measured on the 1365×768 candidate.
-// Both are observation-only: illustrations do not yet identify the original evidence documents.
+// E6/E7 use approximate positions on the day illustration (drawer bottom-left, board top-right).
 export const hotspots: Hotspot[] = [
   { id: "E1", x: 0.902, y: 0.267, w: 0.088, h: 0.225, label: "墙面文件", accessibleIn: ["before", "during", "after"], phaseCoordinates: { after: { x: 0.922, y: 0.263, w: 0.077, h: 0.196 } } },
   { id: "E2", x: 0.732, y: 0.368, w: 0.126, h: 0.178, label: "卷盘录音机", accessibleIn: ["before", "during", "after"], phaseCoordinates: { after: { x: 0.736, y: 0.370, w: 0.130, h: 0.188 } } },
   { id: "E3", x: 0.612, y: 0.540, w: 0.335, h: 0.216, label: "调音控制台", accessibleIn: ["before", "during", "after"], phaseCoordinates: { after: { x: 0.628, y: 0.542, w: 0.320, h: 0.216 } } },
   { id: "E4", x: 0.313, y: 0.227, w: 0.112, h: 0.437, label: "侧门", accessibleIn: ["before", "during", "after"], phaseCoordinates: { after: { x: 0.319, y: 0.227, w: 0.108, h: 0.419 } } },
   { id: "E5", x: 0.446, y: 0.689, w: 0.130, h: 0.060, label: "桌面纸张", accessibleIn: ["before", "during", "after"], phaseCoordinates: { after: { x: 0.445, y: 0.693, w: 0.145, h: 0.064 } } },
+  { id: "E6", x: 0.070, y: 0.560, w: 0.115, h: 0.230, label: "档案抽屉", accessibleIn: ["after"], phaseCoordinates: { after: { x: 0.055, y: 0.545, w: 0.125, h: 0.250 } } },
+  { id: "E7", x: 0.940, y: 0.060, w: 0.060, h: 0.120, label: "公告栏", accessibleIn: ["after"], phaseCoordinates: { after: { x: 0.935, y: 0.055, w: 0.065, h: 0.130 } } },
 ];
 

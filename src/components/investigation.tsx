@@ -60,7 +60,7 @@ function TemporalStateController({ phase, onChange }: { phase: Phase; onChange: 
 }
 
 export default function Investigation() {
-  const { phase, selected, archiveOpen, collected, observed, newEvidence, connected, setPhase, inspect, closeInspection, setArchiveOpen, collect, observe, connectRecording, dismissNewEvidence } = useInvestigation();
+  const { phase, selected, archiveOpen, collected, observed, newEvidence, connected, setPhase, inspect, closeInspection, setArchiveOpen, collect, observe, connect, dismissNewEvidence } = useInvestigation();
   const [openingStep, setOpeningStep] = useState<OpeningStep>("title");
   const [recapIndex, setRecapIndex] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
@@ -79,8 +79,10 @@ export default function Investigation() {
   const observedObject = selected ? hotspots.find((spot) => spot.id === selected) : null;
   const observedArea = observedObject ? hotspotArea(observedObject, phase) : null;
   const currentObservation = selected ? sceneObservations[selected][phase] : null;
-  const recordingReady = collected.includes("E1") && collected.includes("E2");
-  const hasProgress = observed.length > 0 || collected.length > 0 || connected;
+  const hasProgress = observed.length > 0 || collected.length > 0 || connected.length > 0;
+  const availableConnections = evidenceConnections.filter((link) => link.required.every((id) => collected.includes(id)));
+  const pendingConnections = availableConnections.filter((link) => !connected.includes(link.id));
+  const madeConnections = evidenceConnections.filter((link) => connected.includes(link.id));
 
   useEffect(() => {
     void useInvestigation.persist.rehydrate();
@@ -245,11 +247,11 @@ export default function Investigation() {
           <div ref={dialogRef} className="game-panel" role="dialog" aria-modal="true" aria-label={archiveOpen ? "调查手记" : `${showingRecord ? activeEvidence?.title : observedObject?.label}检查详情`} tabIndex={-1}>
             <div className="panel-bar"><span>{archiveOpen ? "调查手记 / 档案" : `局部观察 / ${selected}`}</span><button type="button" className="panel-close" onClick={closePanel} aria-label="关闭面板">×</button></div>
             {archiveOpen ? <div className="panel-body">
-              <span className="panel-kicker">已观察 {observed.length} / 5 · 已归档 {collected.length}</span>
+              <span className="panel-kicker">已观察 {observed.length} / 7 · 已归档 {collected.length}</span>
               <h2>调查手记</h2>
               <p className="panel-lead">已查看的物件会留在手记中。</p>
               <div className="archive-list">{observed.length ? observed.map((id) => <button type="button" key={id} onClick={(event) => openEvidence(id, event.currentTarget, true)}><span className="archive-glyph" aria-hidden="true">◇</span><span><strong>{hotspots.find((spot) => spot.id === id)?.label}</strong><small>{collected.includes(id) ? "已记录 · 返回对应时间片检查" : "已观察"}</small></span><span className="archive-arrow" aria-hidden="true">↗</span></button>) : <p className="archive-empty">还没有观察记录。返回房间，试着靠近一件物品。</p>}</div>
-              <div className="connection-board"><h3>声音的两份记录</h3><p>{recordingReady ? "比较两份录音转录中重复的细节。" : "先在事发后检查节目监听记录和卷盘机。"}</p>{recordingReady && !connected && <button type="button" className="connection-action" onClick={() => { playClick(); connectRecording(); }}>连接监听记录与备用带</button>}{connected && <p role="status" className="connection-result">{evidenceConnections[0].finding}</p>}</div>
+              <div className="connection-board"><h3>线索连接</h3>{madeConnections.map((link) => <p role="status" key={link.id} className="connection-result">{link.finding}</p>)}{pendingConnections.length ? pendingConnections.map((link) => <div key={link.id} className="connection-row"><p>{link.required.map((id) => evidence[id].title).join(" + ")}</p><button type="button" className="connection-action" onClick={() => { playClick(); connect(link.id); }}>连接</button></div>) : !madeConnections.length && <p>收集到相关线索后，这里会出现可以连接的组合。</p>}</div>
             </div> : activeEvidence && observedObject && observedArea && <div className="panel-body">
               <span className="panel-kicker">{observedObject.label} · {phaseInfo.label} {phaseInfo.time}</span>
               <h2>{showingRecord ? activeEvidence.title : observedObject.label}</h2>
