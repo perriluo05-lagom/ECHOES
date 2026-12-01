@@ -55,7 +55,7 @@ export const case02Connections = [
 export const case02Evidence: Record<string, Case02Evidence> = {
   E8: {
     id: "E8", title: "寄存取件条", source: "柜台 · 登记簿当前页", summary: "一张夹在登记簿里的取件条。签名是 Eli——可笔迹呢？",
-    discoverableIn: ["night"],
+    discoverableIn: ["morning", "night"],
     sections: [
       { label: "编号", value: "07" },
       { label: "时间", value: "07:12" },
@@ -67,7 +67,7 @@ export const case02Evidence: Record<string, Case02Evidence> = {
   },
   E9: {
     id: "E9", title: "寄存登记簿", source: "柜台 · 台面", summary: "07 号柜当日一存一取，手续齐全。往前翻，还有别的。",
-    discoverableIn: ["night"],
+    discoverableIn: ["morning", "night"],
     sections: [
       { label: "当日记录", value: "07 号柜：07:12 存入，07:40 取出。签名同取件条。" },
       { label: "历史页", value: "同一收件地址——城南，铆湾晚报社——数月间出现七次。" },
@@ -88,7 +88,7 @@ export const case02Evidence: Record<string, Case02Evidence> = {
   },
   E11: {
     id: "E11", title: "班次时刻表", source: "侧墙 · 木框表格", summary: "07:40 前后，各有一班南下车次。",
-    discoverableIn: ["night"],
+    discoverableIn: ["morning", "night"],
     sections: [
       { label: "07:52", value: "南下客运列车，本站发车。" },
       { label: "07:35", value: "南下货运列车，正点通过。" },
@@ -99,6 +99,8 @@ export const case02Evidence: Record<string, Case02Evidence> = {
   E12: {
     id: "E12", title: "柜台便笺", source: "柜台 · 玻璃台面下", summary: "玻璃下压着一张便笺，写给会数数的人。",
     discoverableIn: ["night"],
+    // Night-only by design: the note appears under the glass only in the present,
+    // rewarding the temporal comparison (absent at dawn/morning, present at night).
     sections: [
       { label: "便笺原文", value: "「07 号柜，存一件，取一件。别数错。」" },
       { label: "纸况", value: "无署名；压在玻璃下的位置，正对着登记簿。" },
@@ -126,17 +128,33 @@ export function case02HotspotArea(spot: Case02Hotspot, phase: Case02Phase) {
 // Coordinates calibrated against deposit-night.png brightness analysis (2026-12-01):
 // lamp glow ~(0.47, 0.11); counter band x 0.04-0.30 / y 0.64-0.85; locker wall x 0.45-0.85 / y 0.14-0.64
 // with column dividers near x 0.50/0.60/0.70/0.80; timetable band x 0.54-0.79 / y 0.13-0.22.
+// The three phase images share the master composition, so every hotspot is reachable
+// in all three phases — temporal comparison is the point. O1/O2 are observation-only
+// points (no evidence record): they reward looking around without adding paperwork.
 // Fine-tune with the in-game calibration mode: open /case02?calib, drag the boxes, copy the JSON.
 export const case02Hotspots: Case02Hotspot[] = [
-  { id: "E8", x: 0.100, y: 0.690, w: 0.120, h: 0.070, label: "取件条", accessibleIn: ["night"] },
-  { id: "E9", x: 0.050, y: 0.670, w: 0.190, h: 0.100, label: "登记簿", accessibleIn: ["night"] },
-  { id: "E10", x: 0.550, y: 0.350, w: 0.100, h: 0.150, label: "07 号柜", accessibleIn: ["night"] },
-  { id: "E11", x: 0.540, y: 0.130, w: 0.240, h: 0.095, label: "班次时刻表", accessibleIn: ["night"] },
-  { id: "E12", x: 0.080, y: 0.780, w: 0.130, h: 0.055, label: "玻璃下的便笺", accessibleIn: ["night"] },
+  { id: "E8", x: 0.100, y: 0.690, w: 0.120, h: 0.070, label: "取件条", accessibleIn: ["dawn", "morning", "night"] },
+  { id: "E9", x: 0.050, y: 0.670, w: 0.190, h: 0.100, label: "登记簿", accessibleIn: ["dawn", "morning", "night"] },
+  { id: "E10", x: 0.550, y: 0.350, w: 0.100, h: 0.150, label: "07 号柜", accessibleIn: ["dawn", "morning", "night"] },
+  { id: "E11", x: 0.540, y: 0.130, w: 0.240, h: 0.095, label: "班次时刻表", accessibleIn: ["dawn", "morning", "night"] },
+  { id: "E12", x: 0.080, y: 0.780, w: 0.130, h: 0.055, label: "玻璃下的便笺", accessibleIn: ["dawn", "morning", "night"] },
+  { id: "O1", x: 0.235, y: 0.665, w: 0.075, h: 0.090, label: "值班表", accessibleIn: ["dawn", "morning", "night"] },
+  { id: "O2", x: 0.440, y: 0.070, w: 0.070, h: 0.090, label: "长明灯", accessibleIn: ["dawn", "morning", "night"] },
 ];
 
 // Per-phase scene observations, mirroring case.ts structure.
+// O1/O2 are observation-only hotspots: they build the scene, not the case file.
 export const case02SceneObservations: Record<string, Record<Case02Phase, { visible: string }>> = {
+  O1: {
+    dawn: { visible: "值班表钉在柜台侧面。07:00—08:00 那一格，签着值班员的名字。" },
+    morning: { visible: "值班表没有变化。换班的间隙，就在 07:00—08:00 这一格里。" },
+    night: { visible: "值班表上，案发次日清晨那格被人用铅笔圈过一圈。" },
+  },
+  O2: {
+    dawn: { visible: "长明灯没有亮。晨光从门窗进来，灯泡上落着灰。" },
+    morning: { visible: "长明灯仍然没有亮。白天不需要它。" },
+    night: { visible: "长明灯亮着——它叫长明灯，可灯丝换过很多次。灯罩里积着虫。" },
+  },
   E8: {
     dawn: { visible: "登记簿摊开新页，一只手正在签名。重建示意——这一刻没有目击者。" },
     morning: { visible: "取件条还夹在登记簿当前页上。" },
@@ -173,6 +191,9 @@ export const case02TimelineEvents = [
   { id: "c2t5", label: "七次投递", detail: "此后数月，同一地址。" },
   { id: "c2t6", label: "本案调查开始", detail: "当晚，调查员到站。" },
 ] as const;
+
+// Default display order before the player touches anything: deliberately scrambled.
+export const case02TimelineScrambled = ["c2t4", "c2t1", "c2t6", "c2t2", "c2t5", "c2t3"] as const;
 
 export const case02TimelineSolvedNote = "六个时刻排成一条线：存入、取出、南下、抵达、七次投递、今晚。真件从未进过车站——进站的，是留给别人看的那一件。";
 

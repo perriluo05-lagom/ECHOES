@@ -238,6 +238,10 @@ export const timelineEvents = [
   { id: "t8", label: "辞职通知贴出", detail: "00:25 之后。" },
 ] as const;
 
+// Default display order before the player touches anything: deliberately scrambled,
+// never the correct order (the player must reconstruct it themselves).
+export const timelineScrambled = ["t4", "t1", "t6", "t2", "t7", "t3", "t8", "t5"] as const;
+
 // Written into the notebook once the timeline is confirmed.
 export const timelineSolvedNote = "八个事件排成一条线：从禁播指示到辞职通知，这一晚的每一步都有纸可查。只有一段没有记录——Eli 走出那扇门之后。";
 

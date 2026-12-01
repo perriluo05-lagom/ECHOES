@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   case02CommissionLetter, case02Connections, case02DeductionQuestions, case02EndingReveal,
   case02Evidence, case02Hints, case02Hotspots, case02HotspotArea, case02Phases,
-  case02Recap, case02SceneObservations, case02TimelineEvents, case02TimelineSolvedNote,
+  case02Recap, case02SceneObservations, case02TimelineEvents, case02TimelineScrambled, case02TimelineSolvedNote,
 } from "@/data/case02";
 import { useCase02Investigation } from "@/store/investigation";
 
@@ -14,7 +14,7 @@ const roomImages: Record<string, string> = {
   morning: "/deposit-morning.png",
   night: "/deposit-night.png",
 };
-type OpeningStep = "title" | "letter" | "recap" | "guide" | "game";
+type OpeningStep = "letter" | "recap" | "guide" | "game";
 
 function DepositScene({ phase, collected, observed, onInspect }: {
   phase: string;
@@ -54,7 +54,8 @@ export default function Case02Investigation() {
   const [deductionFeedback, setDeductionFeedback] = useState<string | null>(null);
   const observedInPhase = observed[phase] ?? [];
   const observedTotal = Object.values(observed).reduce((count, list) => count + (list?.length ?? 0), 0);
-  const [openingStep, setOpeningStep] = useState<OpeningStep>("title");
+  // Cases open straight into the commission letter — the global cover handles the title.
+  const [openingStep, setOpeningStep] = useState<OpeningStep>("letter");
   const [recapIndex, setRecapIndex] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
   const musicRef = useRef<HTMLAudioElement>(null);
@@ -74,7 +75,6 @@ export default function Case02Investigation() {
   const observedObject = selected ? case02Hotspots.find((spot) => spot.id === selected) : null;
   const observedArea = observedObject ? case02HotspotArea(observedObject, phase as never) : null;
   const currentObservation = selected ? case02SceneObservations[selected][phase as keyof typeof case02SceneObservations.E8] : null;
-  const hasProgress = observedTotal > 0 || collected.length > 0 || connected.length > 0;
   const availableConnections = case02Connections.filter((link) => link.required.every((id) => collected.includes(id)));
   const pendingConnections = availableConnections.filter((link) => !connected.includes(link.id));
   const madeConnections = case02Connections.filter((link) => connected.includes(link.id));
@@ -82,7 +82,8 @@ export default function Case02Investigation() {
   const allConnected = connected.length >= case02Connections.length;
   const deductionUnlocked = timelineSolved && allConnected;
   const correctAnswers = case02DeductionQuestions.filter((q) => answers[q.id] === q.answer).length;
-  const shuffledEvents = timelineOrder.length ? timelineOrder : case02TimelineEvents.map((e) => e.id);
+  // Default to a scrambled order so the player must reconstruct the sequence themselves.
+  const shuffledEvents = timelineOrder.length ? timelineOrder : [...case02TimelineScrambled];
 
   // Calibration mode (/case02?calib): draggable hotspot boxes for manual coordinate alignment.
   const [calibMode] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("calib"));
@@ -245,15 +246,9 @@ export default function Case02Investigation() {
   }
 
   function nextOpening() {
-    if (openingStep === "title") setOpeningStep("letter");
-    else if (openingStep === "letter") setOpeningStep("recap");
+    if (openingStep === "letter") setOpeningStep("recap");
     else if (openingStep === "recap" && recapIndex < case02Recap.length - 1) setRecapIndex((index) => index + 1);
     else setOpeningStep("guide");
-  }
-
-  function restartGame() {
-    setRecapIndex(0);
-    setOpeningStep("letter");
   }
 
   function switchPhase(next: string) {
@@ -310,7 +305,7 @@ export default function Case02Investigation() {
 
         <div className="game-hud" aria-label="游戏界面">
           <div className="hud-case"><strong>ECHOES</strong><span className="hud-case-meta"><span>案件 02 · 寄存编号</span></span></div>
-          <div className="hud-actions" role="group" aria-label="声音、玩法、手记及返回封面"><button type="button" className="hud-sound" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => void toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button><button type="button" ref={helpButtonRef} className="hud-help" title="玩法说明" onClick={() => setOpeningStep("guide")} aria-label="玩法说明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.3-1.7 2.7" /><path d="M12 17.5h.01" /></svg></button><button type="button" ref={archiveButtonRef} className="hud-archive" title="调查手记" onClick={(event) => { triggerRef.current = event.currentTarget; setArchiveOpen(true); }} aria-label={`打开调查手记，已观察${observedTotal}处，已归档${collected.length}条`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3V3Z" /><path d="M8 21a3 3 0 0 1 0-6h11M9 8h6M9 11h5" /></svg>{observedTotal > 0 && <span className="hud-count">{observedTotal}</span>}</button><button type="button" className="hud-return" title="返回封面" onClick={() => { playClick(); setOpeningStep("title"); }} aria-label="返回封面"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button></div>
+          <div className="hud-actions" role="group" aria-label="声音、玩法、手记及返回目录"><button type="button" className="hud-sound" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => void toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button><button type="button" ref={helpButtonRef} className="hud-help" title="玩法说明" onClick={() => setOpeningStep("guide")} aria-label="玩法说明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.3-1.7 2.7" /><path d="M12 17.5h.01" /></svg></button><button type="button" ref={archiveButtonRef} className="hud-archive" title="调查手记" onClick={(event) => { triggerRef.current = event.currentTarget; setArchiveOpen(true); }} aria-label={`打开调查手记，已观察${observedTotal}处，已归档${collected.length}条`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3V3Z" /><path d="M8 21a3 3 0 0 1 0-6h11M9 8h6M9 11h5" /></svg>{observedTotal > 0 && <span className="hud-count">{observedTotal}</span>}</button><a className="hud-return" title="返回案件目录" href="/cases" aria-label="返回案件目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></a></div>
           <div className="hud-footer"><div className="hud-location">铆湾 · 货运车站寄存处 <small>调查重建 / 非监控画面</small></div></div>
           <div className="temporal-controller" role="group" aria-label="切换调查时间">
             <div className="temporal-options">
@@ -383,9 +378,7 @@ export default function Case02Investigation() {
         {newEvidence && <div className="discovery-toast" role="status" aria-live="polite"><span aria-hidden="true">✦</span><div><small>新的观察</small><strong>{case02Evidence[newEvidence]?.title ?? "线索"}已记录</strong></div><button type="button" onClick={dismissNewEvidence} aria-label="关闭归档提示">×</button></div>}
         </div>
         {introOpen && <div className={`opening-backdrop opening-backdrop--${openingStep}`}>
-          {openingStep === "title" && <div className="cover-plate cover-plate--case02" aria-hidden="true" />}
           <div ref={introRef} className="opening-content" role="dialog" aria-modal="true" aria-labelledby="opening-title">
-            {openingStep === "title" && <div className="opening-title-screen"><h1 id="opening-title" className="cover-accessible-title">ECHOES — 案件02 寄存编号</h1><div className="case02-cover-title" aria-hidden="true"><strong>ECHOES</strong><span>案件 02 · 寄存编号</span></div>{hasProgress && <button type="button" className="cover-continue-hit cover-continue-hit--case02" onClick={() => setOpeningStep("game")} aria-label="继续游戏，回到上次调查进度">继续游戏</button>}<button type="button" ref={startButtonRef} className="cover-start-hit cover-start-hit--case02" onClick={restartGame} aria-label={hasProgress ? "重新开始，从头阅读委托信" : "开始案件，阅读委托信"}>{hasProgress ? "重新开始" : "开始案件"}</button><button type="button" className="cover-sound-hit" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => void toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button></div>}
             {openingStep === "letter" && <div className="opening-letter">
               <span className="opening-eyebrow">{case02CommissionLetter.eyebrow}</span>
               <div className="letter-paper" role="article" aria-label="第二封委托信">
