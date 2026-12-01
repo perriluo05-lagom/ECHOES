@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useMusic } from "@/components/music";
 import { caseRecap, commissionLetter, deductionQuestions, endingReveal, evidence, evidenceConnections, hints, hotspots, hotspotArea, phases, sceneObservations, timelineEvents, timelineScrambled, timelineSolvedNote, type EvidenceId, type Phase } from "@/data/case";
 import { useInvestigation } from "@/store/investigation";
@@ -224,7 +225,7 @@ export default function Case01Investigation() {
 
         <div className="game-hud" aria-label="游戏界面">
           <div className="hud-case"><strong>ECHOES</strong><span className="hud-case-meta"><span>案件 01 · 最后一段传输</span></span></div>
-          <div className="hud-actions" role="group" aria-label="声音、玩法、手记及返回目录"><button type="button" className="hud-sound" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button><button type="button" ref={helpButtonRef} className="hud-help" title="玩法说明" onClick={() => setOpeningStep("guide")} aria-label="玩法说明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.3-1.7 2.7" /><path d="M12 17.5h.01" /></svg></button><button type="button" ref={archiveButtonRef} className="hud-archive" title="调查手记" onClick={(event) => { triggerRef.current = event.currentTarget; setArchiveOpen(true); }} aria-label={`打开调查手记，已观察${observedTotal}处，已收存${collected.length}条`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3V3Z" /><path d="M8 21a3 3 0 0 1 0-6h11M9 8h6M9 11h5" /></svg>{observedTotal > 0 && <span className="hud-count">{observedTotal}</span>}</button><a className="hud-return" title="返回案件目录" href="/cases" aria-label="返回案件目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></a></div>
+          <div className="hud-actions" role="group" aria-label="声音、玩法、手记及返回目录"><button type="button" className="hud-sound" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button><button type="button" ref={helpButtonRef} className="hud-help" title="玩法说明" onClick={() => setOpeningStep("guide")} aria-label="玩法说明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.3-1.7 2.7" /><path d="M12 17.5h.01" /></svg></button><button type="button" ref={archiveButtonRef} className="hud-archive" title="调查手记" onClick={(event) => { triggerRef.current = event.currentTarget; setArchiveOpen(true); }} aria-label={`打开调查手记，已观察${observedTotal}处，已收存${collected.length}条`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3V3Z" /><path d="M8 21a3 3 0 0 1 0-6h11M9 8h6M9 11h5" /></svg>{observedTotal > 0 && <span className="hud-count">{observedTotal}</span>}</button><Link className="hud-return" title="返回案件目录" href="/cases" aria-label="返回案件目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></Link></div>
           <div className="hud-footer"><div className="hud-location">铆湾 · 广播室 <small>深夜 00:08 · 灯还亮着</small></div></div>
           <TemporalStateController phase={phase as Phase} onChange={switchPhase} />
         </div>
@@ -262,7 +263,7 @@ export default function Case01Investigation() {
                 <div className="ending-section ending-section--open"><h3>{endingReveal.openTitle}</h3><ul>{endingReveal.open.map((p, i) => <li key={i}>{p}</li>)}</ul></div>
                 <div className="ending-section ending-section--epilogue"><h3>{endingReveal.epilogueTitle}</h3>{endingReveal.epilogue.map((p, i) => <p key={i}>{p}</p>)}</div>
                 <p className="ending-epilogue">{endingReveal.closing}</p>
-                <div className="ending-actions"><a className="connection-action" href="/cases">下一案，在等着。 <span aria-hidden="true">→</span></a></div>
+                <div className="ending-actions"><Link className="connection-action" href="/cases">下一案，在等着。 <span aria-hidden="true">→</span></Link></div>
               </div> : deductionUnlocked ? <>
               <h2>最终推理</h2>
               <p className="panel-lead">回答关于这间房间的问题。</p>

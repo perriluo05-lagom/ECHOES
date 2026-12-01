@@ -83,7 +83,7 @@ export default function CaseDirectory() {
             );
           })}
         </div>
-        <a className="case-back" href="/">← 返回封面</a>
+        <Link className="case-back" href="/">← 返回封面</Link>
       </div>
     </main>
   );
