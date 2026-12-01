@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useMusic } from "@/components/music";
 import Link from "next/link";
 import {
   case02CommissionLetter, case02Connections, case02DeductionQuestions, case02EndingReveal,
@@ -48,6 +49,7 @@ function DepositScene({ phase, collected, observed, onInspect }: {
 }
 
 export default function Case02Investigation() {
+  const { soundOn, toggle: toggleSound, playClick } = useMusic();
   const { phase, selected, archiveOpen, collected, observed, newEvidence, connected, timelineOrder, timelineSolved, hintLevel, answers, hiddenFound, gameFinished, setPhase, inspect, closeInspection, setArchiveOpen, collect, observe, connect, setTimelineOrder, solveTimeline, requestHint, answerQuestion, findHidden, finishGame, dismissNewEvidence } = useCase02Investigation();
   const [activeTab, setActiveTab] = useState<"archive" | "timeline" | "deduction">("archive");
   const [timelineFeedback, setTimelineFeedback] = useState<string | null>(null);
@@ -57,9 +59,6 @@ export default function Case02Investigation() {
   // Cases open with the recap first, then the letter (user-approved order).
   const [openingStep, setOpeningStep] = useState<OpeningStep>("recap");
   const [recapIndex, setRecapIndex] = useState(0);
-  const [soundOn, setSoundOn] = useState(false);
-  const musicRef = useRef<HTMLAudioElement>(null);
-  const effectsRef = useRef<AudioContext | null>(null);
   const introOpen = openingStep !== "game";
   const dialogRef = useRef<HTMLDivElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
@@ -122,53 +121,7 @@ export default function Case02Investigation() {
 
   useEffect(() => {
     void useCase02Investigation.persist.rehydrate();
-    const music = musicRef.current;
-    return () => {
-      music?.pause();
-      if (effectsRef.current) void effectsRef.current.close();
-      effectsRef.current = null;
-    };
   }, []);
-
-  async function toggleSound() {
-    const music = musicRef.current;
-    if (!music) return;
-    if (soundOn) {
-      music.pause();
-      setSoundOn(false);
-      return;
-    }
-    try {
-      music.volume = 0.28;
-      await music.play();
-      setSoundOn(true);
-    } catch {
-      setSoundOn(false);
-    }
-  }
-
-  function playClick() {
-    if (!soundOn || !musicRef.current || musicRef.current.paused) return;
-    try {
-      const context = effectsRef.current ?? new AudioContext();
-      effectsRef.current = context;
-      if (context.state === "suspended") void context.resume();
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = "triangle";
-      oscillator.frequency.setValueAtTime(640, context.currentTime);
-      oscillator.frequency.exponentialRampToValueAtTime(380, context.currentTime + 0.065);
-      gain.gain.setValueAtTime(0.012, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.085);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start();
-      oscillator.stop(context.currentTime + 0.09);
-      oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
-    } catch {
-      // Missing Web Audio support must not prevent the interaction itself.
-    }
-  }
 
   useEffect(() => {
     if (introOpen) startButtonRef.current?.focus();
@@ -291,7 +244,6 @@ export default function Case02Investigation() {
 
   return (
     <main className="game-viewport">
-      <audio ref={musicRef} src="/sound_garage-spooky-halloween-dawn-418068.mp3" loop preload="none" onEnded={() => setSoundOn(false)} onError={() => setSoundOn(false)} />
       <div className="rotate-prompt" role="status"><span className="rotate-symbol" aria-hidden="true">▣</span><strong>请横屏游玩</strong><span>旋转设备，进入寄存处的调查现场。</span></div>
       <div className="game-stage">
         <div className="game-world" inert={introOpen}>
@@ -308,7 +260,7 @@ export default function Case02Investigation() {
 
         <div className="game-hud" aria-label="游戏界面">
           <div className="hud-case"><strong>ECHOES</strong><span className="hud-case-meta"><span>案件 02 · 寄存编号</span></span></div>
-          <div className="hud-actions" role="group" aria-label="声音、玩法、手记及返回目录"><button type="button" className="hud-sound" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => void toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button><button type="button" ref={helpButtonRef} className="hud-help" title="玩法说明" onClick={() => setOpeningStep("guide")} aria-label="玩法说明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.3-1.7 2.7" /><path d="M12 17.5h.01" /></svg></button><button type="button" ref={archiveButtonRef} className="hud-archive" title="调查手记" onClick={(event) => { triggerRef.current = event.currentTarget; setArchiveOpen(true); }} aria-label={`打开调查手记，已观察${observedTotal}处，已收存${collected.length}条`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3V3Z" /><path d="M8 21a3 3 0 0 1 0-6h11M9 8h6M9 11h5" /></svg>{observedTotal > 0 && <span className="hud-count">{observedTotal}</span>}</button><a className="hud-return" title="返回案件目录" href="/cases" aria-label="返回案件目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></a></div>
+          <div className="hud-actions" role="group" aria-label="声音、玩法、手记及返回目录"><button type="button" className="hud-sound" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button><button type="button" ref={helpButtonRef} className="hud-help" title="玩法说明" onClick={() => setOpeningStep("guide")} aria-label="玩法说明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.3-1.7 2.7" /><path d="M12 17.5h.01" /></svg></button><button type="button" ref={archiveButtonRef} className="hud-archive" title="调查手记" onClick={(event) => { triggerRef.current = event.currentTarget; setArchiveOpen(true); }} aria-label={`打开调查手记，已观察${observedTotal}处，已收存${collected.length}条`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3V3Z" /><path d="M8 21a3 3 0 0 1 0-6h11M9 8h6M9 11h5" /></svg>{observedTotal > 0 && <span className="hud-count">{observedTotal}</span>}</button><a className="hud-return" title="返回案件目录" href="/cases" aria-label="返回案件目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></a></div>
           <div className="hud-footer"><div className="hud-location">铆湾 · 货运车站寄存处 <small>长明灯下 · 柜门关着</small></div></div>
           <div className="temporal-controller" role="group" aria-label="切换调查时间">
             <div className="temporal-options">

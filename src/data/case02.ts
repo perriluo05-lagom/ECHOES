@@ -133,15 +133,16 @@ export function case02HotspotArea(spot: Case02Hotspot, phase: Case02Phase) {
 // points (no evidence record): they reward looking around without adding paperwork.
 // Fine-tune with the in-game calibration mode: open /case02?calib, drag the boxes, copy the JSON.
 export const case02Hotspots: Case02Hotspot[] = [
-  // E8 sits inside the ledger's current page (upper part of the counter band);
-  // E9 covers the ledger book itself below it — the two must not overlap.
-  { id: "E8", x: 0.070, y: 0.660, w: 0.150, h: 0.055, label: "取件条", accessibleIn: ["dawn", "morning", "night"] },
-  { id: "E9", x: 0.050, y: 0.725, w: 0.190, h: 0.085, label: "登记簿", accessibleIn: ["dawn", "morning", "night"] },
-  { id: "E10", x: 0.550, y: 0.350, w: 0.100, h: 0.150, label: "07 号柜", accessibleIn: ["dawn", "morning", "night"] },
-  { id: "E11", x: 0.540, y: 0.130, w: 0.240, h: 0.095, label: "班次时刻表", accessibleIn: ["dawn", "morning", "night"] },
-  { id: "E12", x: 0.080, y: 0.780, w: 0.130, h: 0.055, label: "玻璃下的便笺", accessibleIn: ["dawn", "morning", "night"] },
-  { id: "O1", x: 0.235, y: 0.665, w: 0.075, h: 0.090, label: "值班表", accessibleIn: ["dawn", "morning", "night"] },
-  { id: "O2", x: 0.440, y: 0.070, w: 0.070, h: 0.090, label: "长明灯", accessibleIn: ["dawn", "morning", "night"] },
+  // Coordinates measured from the user's annotated screenshot (2026-12-01):
+  // ledger on the counter left; slip on the counter glass; duty roster on the door post;
+  // locker 07 is the OPEN locker with the parcel (third column, middle row); timetable top-center.
+  { id: "E8", x: 0.130, y: 0.705, w: 0.070, h: 0.045, label: "取件条", accessibleIn: ["dawn", "morning", "night"] },
+  { id: "E9", x: 0.040, y: 0.680, w: 0.085, h: 0.090, label: "登记簿", accessibleIn: ["dawn", "morning", "night"] },
+  { id: "E10", x: 0.715, y: 0.470, w: 0.145, h: 0.185, label: "07 号柜", accessibleIn: ["dawn", "morning", "night"] },
+  { id: "E11", x: 0.555, y: 0.055, w: 0.235, h: 0.115, label: "班次时刻表", accessibleIn: ["dawn", "morning", "night"] },
+  { id: "E12", x: 0.205, y: 0.755, w: 0.080, h: 0.050, label: "玻璃下的便笺", accessibleIn: ["night"] },
+  { id: "O1", x: 0.465, y: 0.330, w: 0.075, h: 0.175, label: "值班表", accessibleIn: ["dawn", "morning", "night"] },
+  { id: "O2", x: 0.415, y: 0.000, w: 0.115, h: 0.052, label: "长明灯", accessibleIn: ["dawn", "morning", "night"] },
 ];
 
 // Per-phase scene observations, mirroring case.ts structure.

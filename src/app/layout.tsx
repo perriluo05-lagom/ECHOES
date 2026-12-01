@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MusicProvider } from "@/components/music";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="zh-CN">
       <head><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" /></head>
-      <body>{children}</body>
+      <body><MusicProvider>{children}</MusicProvider></body>
     </html>
   );
 }

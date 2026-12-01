@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useMusic } from "@/components/music";
 import Link from "next/link";
 
 // Case directory with progressive unlocking. A case becomes playable when the
