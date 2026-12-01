@@ -369,14 +369,14 @@ export default function Case02Investigation() {
               <div className="inspection-paper"><span className="paper-caption">眼前所见</span><div className="scene-observation"><p>柜门关着。登记簿说，这里已经清空了。</p></div></div>
               <p className="panel-lead">玻璃台面下压着一张便笺——也许该先读一读它。</p>
               <div className="panel-controls"><button type="button" className="return-button" onClick={closePanel}>返回房间</button></div>
-            </div> : activeEvidence && observedObject && observedArea && <div className="panel-body">
+            </div> : observedObject && observedArea && (activeEvidence || currentObservation) && <div className="panel-body">
               <span className="panel-kicker">{observedObject.label} · {phaseInfo.label} {phaseInfo.time}</span>
-              <h2>{showingRecord ? activeEvidence.title : observedObject.label}</h2>
+              <h2>{showingRecord && activeEvidence ? activeEvidence.title : observedObject.label}</h2>
               <div className="object-closeup" style={{ backgroundImage: `url(${roomImages[phase]})`, backgroundPosition: `${((observedArea.x + observedArea.w / 2) * 100).toFixed(1)}% ${((observedArea.y + observedArea.h / 2) * 100).toFixed(1)}%` }} role="img" aria-label={`${observedObject.label}所在位置的插画局部放大`} />
-              {showingRecord && <p className="panel-lead">{activeEvidence.summary}</p>}
-              <div className="inspection-paper"><span className="paper-caption">{showingRecord ? activeEvidence.title : "眼前所见"}</span>{showingRecord ? activeEvidence.sections.map((section) => <div className="paper-row" key={section.label}><small>{section.label}</small><p>{section.value}</p></div>) : <div className="scene-observation"><p>{currentObservation?.visible}</p></div>}{showingRecord && activeEvidence.caveat && <p className="paper-caveat">{activeEvidence.caveat}</p>}</div>
-              {showingRecord && activeEvidence.annotation && <div className="margin-note"><small>手记批注</small><p>{activeEvidence.annotation}</p></div>}
-              <div className="panel-controls">{showingRecord && !collected.includes(activeEvidence.id) && <button type="button" className="collect-button" onClick={() => { playClick(); collect(activeEvidence.id); if (activeEvidence.hidden) findHidden(activeEvidence.id); }}>记入手记 <span aria-hidden="true">＋</span></button>}{showingRecord && collected.includes(activeEvidence.id) && <span className="collected-label">✓ 已记录</span>}{!showingRecord && <span className="collected-label collected-label--hint">此刻的它，还不是一条线索。</span>}<button type="button" className="return-button" onClick={closePanel}>返回房间</button></div>
+              {showingRecord && activeEvidence && <p className="panel-lead">{activeEvidence.summary}</p>}
+              <div className="inspection-paper"><span className="paper-caption">{showingRecord && activeEvidence ? activeEvidence.title : "眼前所见"}</span>{showingRecord && activeEvidence ? activeEvidence.sections.map((section) => <div className="paper-row" key={section.label}><small>{section.label}</small><p>{section.value}</p></div>) : <div className="scene-observation"><p>{currentObservation?.visible}</p></div>}{showingRecord && activeEvidence && activeEvidence.caveat && <p className="paper-caveat">{activeEvidence.caveat}</p>}</div>
+              {showingRecord && activeEvidence && activeEvidence.annotation && <div className="margin-note"><small>手记批注</small><p>{activeEvidence.annotation}</p></div>}
+              <div className="panel-controls">{showingRecord && activeEvidence && !collected.includes(activeEvidence.id) && <button type="button" className="collect-button" onClick={() => { playClick(); collect(activeEvidence.id); if (activeEvidence.hidden) findHidden(activeEvidence.id); }}>记入手记 <span aria-hidden="true">＋</span></button>}{showingRecord && activeEvidence && collected.includes(activeEvidence.id) && <span className="collected-label">✓ 已记录</span>}<button type="button" className="return-button" onClick={closePanel}>返回房间</button></div>
             </div>}
           </div>
         </div>}

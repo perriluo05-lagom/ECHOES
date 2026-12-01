@@ -179,7 +179,7 @@ export const case02SceneObservations: Record<string, Record<Case02Phase, { visib
   },
   E12: {
     dawn: { visible: "玻璃台面下还没有这张便笺。" },
-    morning: { visible: "玻璃台面下还没有这张便笺。" },
+    morning: { visible: "玻璃台面下压着的，还是一张旧托运单。便笺是后来才有的。" },
     night: { visible: "便笺压在玻璃下，正对着登记簿。" },
   },
 };
