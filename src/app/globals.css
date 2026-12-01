@@ -289,6 +289,12 @@ a.case-card:hover, a.case-card:focus-visible { border-color: var(--amber); trans
 .cover-start-hit--case02:hover, .cover-start-hit--case02:focus-visible { background: #ffe5b8; filter: drop-shadow(0 0 10px #f0b96b); transform: scale(1.015); }
 .cover-continue-hit--case02 { left: 8%; top: 52%; width: auto; min-width: 180px; height: auto; min-height: 44px; padding: .6em 1.4em; border: 1px solid #edd2a5; background: #142a2aa6; color: #f2debb; font-size: clamp(12px, 1cqw, 16px); letter-spacing: .08em; }
 .cover-continue-hit--case02:hover, .cover-continue-hit--case02:focus-visible { background: #345047; filter: drop-shadow(0 0 10px #f0b96b); transform: scale(1.015); }
+/* Case 02 calibration mode (/case02?calib) */
+.calib-layer { position: absolute; inset: 0; z-index: 15; pointer-events: none; }
+.calib-box { position: absolute; pointer-events: auto; border: 2px dashed #ffd298; background: #ffd29814; color: #ffd298; font-size: 12px; padding: 2px 4px; cursor: move; touch-action: none; user-select: none; text-shadow: 0 1px 4px #000; }
+.calib-toolbar { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; pointer-events: auto; background: #0c191be8; border: 1px solid #e6c39193; padding: 6px 12px; }
+.calib-toolbar button { min-height: 32px; padding: .3em .9em; border: 1px solid #edd2a5; background: #efd4a6; color: #172c29; font-weight: 600; }
+.calib-toolbar span { color: #e8cda6; font-size: 12px; }
 @media (orientation: portrait) {
   .game-stage { display: none; }
   .rotate-prompt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; width: 100%; height: 100%; padding: max(25px, env(safe-area-inset-top)) max(25px, env(safe-area-inset-right)) max(25px, env(safe-area-inset-bottom)) max(25px, env(safe-area-inset-left)); text-align: center; background: radial-gradient(circle at 50% 39%, #304039, #0b1419 72%); }

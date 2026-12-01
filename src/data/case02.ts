@@ -123,14 +123,16 @@ export function case02HotspotArea(spot: Case02Hotspot, phase: Case02Phase) {
   return spot.phaseCoordinates?.[phase] ?? spot;
 }
 
-// Coordinates measured on the 1672×941 deposit-night.png master.
-// Dawn/morning variants share the master composition (same camera); refine after visual check.
+// Coordinates calibrated against deposit-night.png brightness analysis (2026-12-01):
+// lamp glow ~(0.47, 0.11); counter band x 0.04-0.30 / y 0.64-0.85; locker wall x 0.45-0.85 / y 0.14-0.64
+// with column dividers near x 0.50/0.60/0.70/0.80; timetable band x 0.54-0.79 / y 0.13-0.22.
+// Fine-tune with the in-game calibration mode: open /case02?calib, drag the boxes, copy the JSON.
 export const case02Hotspots: Case02Hotspot[] = [
-  { id: "E8", x: 0.155, y: 0.560, w: 0.115, h: 0.075, label: "取件条", accessibleIn: ["night"] },
-  { id: "E9", x: 0.130, y: 0.470, w: 0.150, h: 0.080, label: "登记簿", accessibleIn: ["night"] },
-  { id: "E10", x: 0.560, y: 0.430, w: 0.085, h: 0.130, label: "07 号柜", accessibleIn: ["night"] },
-  { id: "E11", x: 0.640, y: 0.180, w: 0.180, h: 0.110, label: "班次时刻表", accessibleIn: ["night"] },
-  { id: "E12", x: 0.170, y: 0.660, w: 0.120, h: 0.055, label: "玻璃下的便笺", accessibleIn: ["night"] },
+  { id: "E8", x: 0.100, y: 0.690, w: 0.120, h: 0.070, label: "取件条", accessibleIn: ["night"] },
+  { id: "E9", x: 0.050, y: 0.670, w: 0.190, h: 0.100, label: "登记簿", accessibleIn: ["night"] },
+  { id: "E10", x: 0.550, y: 0.350, w: 0.100, h: 0.150, label: "07 号柜", accessibleIn: ["night"] },
+  { id: "E11", x: 0.540, y: 0.130, w: 0.240, h: 0.095, label: "班次时刻表", accessibleIn: ["night"] },
+  { id: "E12", x: 0.080, y: 0.780, w: 0.130, h: 0.055, label: "玻璃下的便笺", accessibleIn: ["night"] },
 ];
 
 // Per-phase scene observations, mirroring case.ts structure.

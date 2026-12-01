@@ -84,6 +84,38 @@ export default function Case02Investigation() {
   const correctAnswers = case02DeductionQuestions.filter((q) => answers[q.id] === q.answer).length;
   const shuffledEvents = timelineOrder.length ? timelineOrder : case02TimelineEvents.map((e) => e.id);
 
+  // Calibration mode (/case02?calib): draggable hotspot boxes for manual coordinate alignment.
+  const [calibMode] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("calib"));
+  const [calibBoxes, setCalibBoxes] = useState<Record<string, { x: number; y: number; w: number; h: number }>>({});
+  const [calibCopied, setCalibCopied] = useState(false);
+  const calibDragRef = useRef<{ id: string; startX: number; startY: number; box: { x: number; y: number; w: number; h: number } } | null>(null);
+
+  function onCalibPointerDown(event: React.PointerEvent<HTMLDivElement>, id: string, box: { x: number; y: number; w: number; h: number }) {
+    event.preventDefault();
+    calibDragRef.current = { id, startX: event.clientX, startY: event.clientY, box };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function onCalibPointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    const drag = calibDragRef.current;
+    if (!drag) return;
+    const stage = document.querySelector(".game-stage");
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    const dx = (event.clientX - drag.startX) / rect.width;
+    const dy = (event.clientY - drag.startY) / rect.height;
+    setCalibBoxes((prev) => ({ ...prev, [drag.id]: { ...drag.box, x: drag.box.x + dx, y: drag.box.y + dy } }));
+  }
+  function onCalibPointerUp() { calibDragRef.current = null; }
+  function copyCalib() {
+    const merged = case02Hotspots.map((spot) => {
+      const box = calibBoxes[spot.id] ?? spot;
+      return { id: spot.id, x: Number(box.x.toFixed(3)), y: Number(box.y.toFixed(3)), w: Number(box.w.toFixed(3)), h: Number(box.h.toFixed(3)) };
+    });
+    void navigator.clipboard?.writeText(JSON.stringify(merged, null, 2));
+    setCalibCopied(true);
+    window.setTimeout(() => setCalibCopied(false), 1600);
+  }
+
   useEffect(() => {
     void useCase02Investigation.persist.rehydrate();
     const music = musicRef.current;
@@ -266,6 +298,15 @@ export default function Case02Investigation() {
       <div className="game-stage">
         <div className="game-world" inert={introOpen}>
         <DepositScene phase={phase} collected={collected} observed={observedInPhase} onInspect={openEvidence} />
+
+        {calibMode && !introOpen && <div className="calib-layer" aria-hidden="true">
+          {case02Hotspots.map((spot) => { const box = calibBoxes[spot.id] ?? spot; return (
+            <div key={spot.id} className="calib-box" style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` }}
+              onPointerDown={(event) => onCalibPointerDown(event, spot.id, box)} onPointerMove={onCalibPointerMove} onPointerUp={onCalibPointerUp}>
+              {spot.id} · {spot.label}
+            </div>); })}
+          <div className="calib-toolbar"><button type="button" onClick={copyCalib}>{calibCopied ? "已复制 ✓" : "复制坐标 JSON"}</button><span>拖动虚线框对准物件后复制</span></div>
+        </div>}
 
         <div className="game-hud" aria-label="游戏界面">
           <div className="hud-case"><strong>ECHOES</strong><span className="hud-case-meta"><span>案件 02 · 寄存编号</span></span></div>
