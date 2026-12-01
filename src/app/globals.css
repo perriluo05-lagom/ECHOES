@@ -280,6 +280,8 @@ a.case-card:hover, a.case-card:focus-visible { border-color: var(--amber); trans
 .case-card small { color: #b4a797; font-size: clamp(11px, .95vw, 14px); }
 .case-status { margin-top: .5em; color: #e8c795; font-size: clamp(11px, .95vw, 14px); }
 .case-select-note { margin-top: 1.6em; color: #ae9f8b; font-size: clamp(11px, .95vw, 14px); line-height: 1.7; }
+.case-back { display: inline-block; margin-top: 3.2em; color: #ae9f8b; font-size: clamp(9px, .7vw, 10px); letter-spacing: .08em; text-decoration: none; border-bottom: 1px solid #6d5f4c; padding-bottom: .25em; transition: color .2s, border-color .2s; }
+.case-back:hover, .case-back:focus-visible { color: #e8c795; border-color: #e8c795; }
 /* Case 02 cover: visible title and buttons over the night master image */
 .cover-plate--case02 { background: url('/deposit-night.png') center / 100% 100% no-repeat; }
 .case02-cover-title { position: absolute; top: 16%; left: 8%; display: flex; flex-direction: column; gap: .35em; text-shadow: 0 2px 18px #000d; }

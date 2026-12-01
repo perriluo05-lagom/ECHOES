@@ -223,9 +223,9 @@ export const hotspots: Hotspot[] = [
   { id: "E4", x: 0.313, y: 0.227, w: 0.112, h: 0.437, label: "侧门", accessibleIn: ["before", "during", "after"], phaseCoordinates: { after: { x: 0.319, y: 0.227, w: 0.108, h: 0.419 } } },
   { id: "E5", x: 0.446, y: 0.689, w: 0.130, h: 0.060, label: "桌面纸张", accessibleIn: ["before", "during", "after"], phaseCoordinates: { after: { x: 0.445, y: 0.693, w: 0.145, h: 0.064 } } },
   { id: "E6", x: 0.070, y: 0.560, w: 0.115, h: 0.230, label: "档案抽屉", accessibleIn: ["after"], phaseCoordinates: { after: { x: 0.055, y: 0.545, w: 0.125, h: 0.250 } } },
-  // E7 moved from the far-right edge (overlapped the HUD return button) to the bright
-  // wall patch right of the door (day image x 0.51-0.59, y 0.26-0.42, mean 152 = paper).
-  { id: "E7", x: 0.940, y: 0.060, w: 0.060, h: 0.120, label: "公告栏", accessibleIn: ["after"], phaseCoordinates: { after: { x: 0.510, y: 0.260, w: 0.080, h: 0.160 } } },
+  // E7 measured from the user's annotated screenshot (2026-12-01): the notice board is the
+  // paper patch on the wall between the door and the interior window, x 0.415-0.455, y 0.28-0.47.
+  { id: "E7", x: 0.940, y: 0.060, w: 0.060, h: 0.120, label: "公告栏", accessibleIn: ["after"], phaseCoordinates: { after: { x: 0.413, y: 0.278, w: 0.048, h: 0.195 } } },
 ];
 
 // Timeline reconstruction: the player orders these events; correct order is the array order.

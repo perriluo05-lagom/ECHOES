@@ -83,6 +83,9 @@ export default function Case01Investigation() {
   const availableConnections = evidenceConnections.filter((link) => link.required.every((id) => collected.includes(id)));
   const pendingConnections = availableConnections.filter((link) => !connected.includes(link.id));
   const madeConnections = evidenceConnections.filter((link) => connected.includes(link.id));
+  // Diagnostic lists: the notebook must say exactly what is missing, never a vague hint.
+  const missingEvidence = (Object.keys(evidence) as EvidenceId[]).filter((id) => !collected.includes(id));
+  const blockedConnections = evidenceConnections.filter((link) => link.required.some((id) => !collected.includes(id)));
   const allCollected = collected.length >= 7;
   const allConnected = connected.length >= evidenceConnections.length;
   const deductionUnlocked = timelineSolved && allConnected;
@@ -284,12 +287,13 @@ export default function Case01Investigation() {
                 <button type="button" role="tab" aria-selected={activeTab === "deduction"} onClick={() => setActiveTab("deduction")} aria-disabled={!deductionUnlocked}>推理</button>
               </div>
               {activeTab === "archive" && <>
-              <span className="panel-kicker">已观察 {observedTotal} / 7 · 已归档 {collected.length}</span>
+              <span className="panel-kicker">已观察 {observedTotal} 处 · 已归档 {collected.length} / 7 条线索</span>
               <h2>调查手记</h2>
               <p className="panel-lead">已查看的物件会留在手记中。</p>
               <div className="archive-list">{observedTotal ? phases.flatMap((item) => (observed[item.id] ?? []).map((id) => ({ id, phase: item.id, label: item.label }))).map(({ id, phase: seenPhase, label }) => <button type="button" key={`${seenPhase}-${id}`} onClick={(event) => { openEvidence(id, event.currentTarget, true); switchPhase(seenPhase); }}><span className="archive-glyph" aria-hidden="true">◇</span><span><strong>{hotspots.find((spot) => spot.id === id)?.label}</strong><small>{label} · {collected.includes(id) ? "已记录" : "已观察"}</small></span><span className="archive-arrow" aria-hidden="true">↗</span></button>) : <p className="archive-empty">还没有观察记录。返回房间，试着靠近一件物品。</p>}</div>
-              {collected.length < 7 && <p className="archive-empty">还有 {7 - collected.length} 条线索没有记入手记——回到房间，把每个时态里能检查的物件都看一遍。</p>}
+              {missingEvidence.length > 0 && <div className="archive-empty"><strong>尚未归档的线索：</strong>{missingEvidence.map((id) => evidence[id].title).join("、")}——回到房间找到它们，点「记入手记」。</div>}
               <div className="connection-board"><h3>线索连接</h3>{madeConnections.map((link) => <div key={link.id} className="connection-result" role="status"><p>{link.finding}</p><div className="connection-note"><small>手记批注</small><p>{link.note}</p></div></div>)}{pendingConnections.length ? pendingConnections.map((link) => <div key={link.id} className="connection-row"><p>{link.required.map((id) => evidence[id].title).join(" + ")}</p><button type="button" className="connection-action" onClick={() => { playClick(); connect(link.id); }}>连接</button></div>) : !madeConnections.length && <p>收集到相关线索后，这里会出现可以连接的组合。</p>}</div>
+              {blockedConnections.length > 0 && <div className="archive-empty"><strong>还无法连接的组合：</strong>{blockedConnections.map((link) => `${link.required.map((id) => evidence[id].title).join("＋")}（缺 ${link.required.filter((id) => !collected.includes(id)).map((id) => evidence[id].title).join("、")}）`).join("；")}。</div>}
               </>}
               {activeTab === "timeline" && <>
               <h2>时间线重建</h2>
