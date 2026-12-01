@@ -4,8 +4,8 @@
 export type Case02Phase = "dawn" | "morning" | "night";
 
 export const case02Phases: { id: Case02Phase; label: string; time: string; lead: string }[] = [
-  { id: "dawn", label: "存入时", time: "07:12", lead: "依据登记簿重建的示意，不是监控画面。包裹在这里进入 07 号柜。" },
-  { id: "morning", label: "取出时", time: "07:40", lead: "登记簿写明这一刻包裹被取走。重建示意，不是监控画面。" },
+  { id: "dawn", label: "存入时", time: "07:12", lead: "清晨的冷光里，包裹在这里进入 07 号柜。" },
+  { id: "morning", label: "取出时", time: "07:40", lead: "登记簿写明这一刻包裹被取走。柜门半开着。" },
   { id: "night", label: "调查时", time: "当晚", lead: "长明灯下，柜门关着。登记簿上的数，和柜里的数，对得上吗？" },
 ];
 
@@ -158,7 +158,7 @@ export const case02SceneObservations: Record<string, Record<Case02Phase, { visib
     night: { visible: "长明灯亮着——它叫长明灯，可灯丝换过很多次。灯罩里积着虫。" },
   },
   E8: {
-    dawn: { visible: "登记簿摊开新页，一只手正在签名。重建示意——这一刻没有目击者。" },
+    dawn: { visible: "登记簿摊开新页，一只手正在签名。笔尖很慢，一笔一画。" },
     morning: { visible: "取件条还夹在登记簿当前页上。" },
     night: { visible: "取件条夹在登记簿里，签名栏朝上。" },
   },

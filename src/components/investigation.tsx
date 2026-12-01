@@ -29,10 +29,10 @@ function GameScene({ phase, collected, observed, onInspect }: {
             className={`hotspot hotspot--${spot.id.toLowerCase()} ${collected.includes(spot.id) || observed.includes(spot.id) ? "hotspot--collected" : ""}`}
             style={{ left: `${hotspotArea(spot, phase).x * 100}%`, top: `${hotspotArea(spot, phase).y * 100}%`, width: `${hotspotArea(spot, phase).w * 100}%`, height: `${hotspotArea(spot, phase).h * 100}%` }}
             onClick={(event) => onInspect(spot.id, event.currentTarget)}
-            aria-label={`检查${spot.label}${collected.includes(spot.id) ? "，已归档" : observed.includes(spot.id) ? "，已观察" : ""}`}
+            aria-label={`检查${spot.label}${collected.includes(spot.id) ? "，已收存" : observed.includes(spot.id) ? "，已观察" : ""}`}
           >
             <span className="hotspot-glow" aria-hidden="true" />
-            <span className="hotspot-tooltip" aria-hidden="true">{spot.label} <small>{collected.includes(spot.id) ? "· 已归档" : observed.includes(spot.id) ? "· 已观察" : "· 观察"}</small></span>
+            <span className="hotspot-tooltip" aria-hidden="true">{spot.label} <small>{collected.includes(spot.id) ? "· 已收存" : observed.includes(spot.id) ? "· 已观察" : "· 观察"}</small></span>
           </button>
         ))}
       </div>
@@ -272,8 +272,8 @@ export default function Case01Investigation() {
 
         <div className="game-hud" aria-label="游戏界面">
           <div className="hud-case"><strong>ECHOES</strong><span className="hud-case-meta"><span>案件 01 · 最后一段传输</span></span></div>
-          <div className="hud-actions" role="group" aria-label="声音、玩法、手记及返回目录"><button type="button" className="hud-sound" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => void toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button><button type="button" ref={helpButtonRef} className="hud-help" title="玩法说明" onClick={() => setOpeningStep("guide")} aria-label="玩法说明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.3-1.7 2.7" /><path d="M12 17.5h.01" /></svg></button><button type="button" ref={archiveButtonRef} className="hud-archive" title="调查手记" onClick={(event) => { triggerRef.current = event.currentTarget; setArchiveOpen(true); }} aria-label={`打开调查手记，已观察${observedTotal}处，已归档${collected.length}条`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3V3Z" /><path d="M8 21a3 3 0 0 1 0-6h11M9 8h6M9 11h5" /></svg>{observedTotal > 0 && <span className="hud-count">{observedTotal}</span>}</button><a className="hud-return" title="返回案件目录" href="/cases" aria-label="返回案件目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></a></div>
-          <div className="hud-footer"><div className="hud-location">铆湾 · 广播室 <small>调查重建 / 非监控画面</small></div></div>
+          <div className="hud-actions" role="group" aria-label="声音、玩法、手记及返回目录"><button type="button" className="hud-sound" title={soundOn ? "静音" : "播放音乐"} aria-label={soundOn ? "静音" : "播放音乐"} aria-pressed={soundOn} onClick={() => void toggleSound()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" />{soundOn ? <><path d="M16 9a4 4 0 0 1 0 6" /><path d="M18 6a8 8 0 0 1 0 12" /></> : <path d="m17 9 5 6m0-6-5 6" />}</svg></button><button type="button" ref={helpButtonRef} className="hud-help" title="玩法说明" onClick={() => setOpeningStep("guide")} aria-label="玩法说明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.3-1.7 2.7" /><path d="M12 17.5h.01" /></svg></button><button type="button" ref={archiveButtonRef} className="hud-archive" title="调查手记" onClick={(event) => { triggerRef.current = event.currentTarget; setArchiveOpen(true); }} aria-label={`打开调查手记，已观察${observedTotal}处，已收存${collected.length}条`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3V3Z" /><path d="M8 21a3 3 0 0 1 0-6h11M9 8h6M9 11h5" /></svg>{observedTotal > 0 && <span className="hud-count">{observedTotal}</span>}</button><a className="hud-return" title="返回案件目录" href="/cases" aria-label="返回案件目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></a></div>
+          <div className="hud-footer"><div className="hud-location">铆湾 · 广播室 <small>深夜 00:08 · 灯还亮着</small></div></div>
           <TemporalStateController phase={phase as Phase} onChange={switchPhase} />
         </div>
 
@@ -287,13 +287,13 @@ export default function Case01Investigation() {
                 <button type="button" role="tab" aria-selected={activeTab === "deduction"} onClick={() => setActiveTab("deduction")} aria-disabled={!deductionUnlocked}>推理</button>
               </div>
               {activeTab === "archive" && <>
-              <span className="panel-kicker">已观察 {observedTotal} 处 · 已归档 {collected.length} / 7 条线索</span>
+              <span className="panel-kicker">已观察 {observedTotal} 处 · 已收存 {collected.length} / 7 条线索</span>
               <h2>调查手记</h2>
               <p className="panel-lead">已查看的物件会留在手记中。</p>
               <div className="archive-list">{observedTotal ? phases.flatMap((item) => (observed[item.id] ?? []).map((id) => ({ id, phase: item.id, label: item.label }))).map(({ id, phase: seenPhase, label }) => <button type="button" key={`${seenPhase}-${id}`} onClick={(event) => { openEvidence(id, event.currentTarget, true); switchPhase(seenPhase); }}><span className="archive-glyph" aria-hidden="true">◇</span><span><strong>{hotspots.find((spot) => spot.id === id)?.label}</strong><small>{label} · {collected.includes(id) ? "已记录" : "已观察"}</small></span><span className="archive-arrow" aria-hidden="true">↗</span></button>) : <p className="archive-empty">还没有观察记录。返回房间，试着靠近一件物品。</p>}</div>
-              {missingEvidence.length > 0 && <div className="archive-empty">还有 {missingEvidence.length} 条线索没有归档——回到房间里，有些物件要换一个时刻再看。</div>}
+              {missingEvidence.length > 0 && <div className="archive-empty">手记还空着 {missingEvidence.length} 页。有些东西，要换一个时刻再看。</div>}
               <div className="connection-board"><h3>线索连接</h3>{madeConnections.map((link) => <div key={link.id} className="connection-result" role="status"><p>{link.finding}</p><div className="connection-note"><small>手记批注</small><p>{link.note}</p></div></div>)}{pendingConnections.length ? pendingConnections.map((link) => <div key={link.id} className="connection-row"><p>{link.required.map((id) => evidence[id].title).join(" + ")}</p><button type="button" className="connection-action" onClick={() => { playClick(); connect(link.id); }}>连接</button></div>) : !madeConnections.length && <p>收集到相关线索后，这里会出现可以连接的组合。</p>}</div>
-              {blockedConnections.length > 0 && <div className="archive-empty">还有 {blockedConnections.length} 组线索暂时无法连接——它们的证据还没有集齐。</div>}
+              {blockedConnections.length > 0 && <div className="archive-empty">有 {blockedConnections.length} 组线索之间，还缺着东西。</div>}
               </>}
               {activeTab === "timeline" && <>
               <h2>时间线重建</h2>
@@ -310,7 +310,7 @@ export default function Case01Investigation() {
                 <div className="ending-section ending-section--open"><h3>{endingReveal.openTitle}</h3><ul>{endingReveal.open.map((p, i) => <li key={i}>{p}</li>)}</ul></div>
                 <div className="ending-section ending-section--epilogue"><h3>{endingReveal.epilogueTitle}</h3>{endingReveal.epilogue.map((p, i) => <p key={i}>{p}</p>)}</div>
                 <p className="ending-epilogue">{endingReveal.closing}</p>
-                <div className="ending-actions"><a className="connection-action" href="/cases">前往案件目录 · 下一案 <span aria-hidden="true">→</span></a></div>
+                <div className="ending-actions"><a className="connection-action" href="/cases">下一案，在等着。 <span aria-hidden="true">→</span></a></div>
               </div> : deductionUnlocked ? <>
               <h2>最终推理</h2>
               <p className="panel-lead">回答关于这间房间的问题。</p>
@@ -325,7 +325,7 @@ export default function Case01Investigation() {
               {showingRecord && <p className="panel-lead">{activeEvidence.summary}</p>}
               <div className="inspection-paper"><span className="paper-caption">{showingRecord ? activeEvidence.title : "眼前所见"}</span>{showingRecord ? activeEvidence.sections.map((section) => <div className="paper-row" key={section.label}><small>{section.label}</small><p>{section.value}</p></div>) : <div className="scene-observation"><p>{currentObservation?.visible}</p></div>}{showingRecord && activeEvidence.caveat && <p className="paper-caveat">{activeEvidence.caveat}</p>}</div>
               {showingRecord && activeEvidence.annotation && <div className="margin-note"><small>手记批注</small><p>{activeEvidence.annotation}</p></div>}
-              <div className="panel-controls">{showingRecord && !collected.includes(activeEvidence.id) && <button type="button" className="collect-button" onClick={() => { playClick(); collect(activeEvidence.id); }}>记入手记 <span aria-hidden="true">＋</span></button>}{showingRecord && collected.includes(activeEvidence.id) && <span className="collected-label">✓ 已记录</span>}{!showingRecord && <span className="collected-label collected-label--hint">此时刻没有可归档的记录——切换时间对比看看</span>}<button type="button" className="return-button" onClick={closePanel}>返回房间</button></div>
+              <div className="panel-controls">{showingRecord && !collected.includes(activeEvidence.id) && <button type="button" className="collect-button" onClick={() => { playClick(); collect(activeEvidence.id); }}>记入手记 <span aria-hidden="true">＋</span></button>}{showingRecord && collected.includes(activeEvidence.id) && <span className="collected-label">✓ 已记录</span>}{!showingRecord && <span className="collected-label collected-label--hint">此刻的它，还不是一条线索。</span>}<button type="button" className="return-button" onClick={closePanel}>返回房间</button></div>
             </div>}
           </div>
         </div>}

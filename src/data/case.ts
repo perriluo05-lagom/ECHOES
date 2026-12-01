@@ -4,8 +4,8 @@ export type EvidenceId = string;
 
 export const phases: { id: Phase; label: string; time: string; lead: string }[] = [
   { id: "before", label: "事发前", time: "23:58", lead: "录音已经就位。这一晚的记录，还没有开始写。" },
-  { id: "during", label: "播出中", time: "00:08", lead: "声音仍在继续。这一幕是依据留存记录重建的，不是监控画面。" },
-  { id: "after", label: "事发后", time: "次日上午", lead: "日光照进播音室。房间保持着那天上午的样子——每一张纸，都没有人再动过。" },
+  { id: "during", label: "播出中", time: "00:08", lead: "声音仍在继续。桌上的纸、亮着的灯，都还停在那一刻。" },
+  { id: "after", label: "事发后", time: "次日上午", lead: "日光照进播音室。每一张纸，都没有人再动过。" },
 ];
 
 export type Evidence = {
@@ -120,7 +120,7 @@ export const evidence: Record<EvidenceId, Evidence> = {
     sections: [
       { label: "事前检查", value: "23:58 的检查记录写明封条完好；纸带开始记录，签记：May。" },
       { label: "次日所见", value: "封条已经断开，弹簧门现在是关着的。" },
-      { label: "走纸记录", value: "辅助输入接通期间，门触点出现一次变化；该装置方案仍待最终核验。" },
+      { label: "走纸记录", value: "辅助输入接通期间，门触点出现一次变化。" },
     ],
     caveat: "封条只能说明门曾被打开，无法识别是谁、何时通过。",
     annotation: "封条断开，门却关着。弹簧门一松手就自己回合——这扇门不打算告诉我，它见过谁。",
