@@ -35,9 +35,9 @@ type CaseState = {
   dismissNewEvidence: () => void;
 };
 
-export function createInvestigationStore(storageName: string, version: number) {
+export function createInvestigationStore(storageName: string, version: number, initialPhase: string) {
   return create<CaseState>()(persist((set) => ({
-    phase: "night",
+    phase: initialPhase,
     selected: null,
     archiveOpen: false,
     collected: [],
@@ -83,5 +83,6 @@ export function createInvestigationStore(storageName: string, version: number) {
 }
 
 // Case 01 keeps its legacy storage key so existing player progress survives the refactor.
-export const useInvestigation = createInvestigationStore("echoes-investigation-v4", 4);
-export const useCase02Investigation = createInvestigationStore("echoes-case02-v1", 1);
+// Each case starts in its own default phase (case01: after; case02: night).
+export const useInvestigation = createInvestigationStore("echoes-investigation-v4", 4, "after");
+export const useCase02Investigation = createInvestigationStore("echoes-case02-v1", 1, "night");

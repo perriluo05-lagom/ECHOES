@@ -133,8 +133,10 @@ export function case02HotspotArea(spot: Case02Hotspot, phase: Case02Phase) {
 // points (no evidence record): they reward looking around without adding paperwork.
 // Fine-tune with the in-game calibration mode: open /case02?calib, drag the boxes, copy the JSON.
 export const case02Hotspots: Case02Hotspot[] = [
-  { id: "E8", x: 0.100, y: 0.690, w: 0.120, h: 0.070, label: "取件条", accessibleIn: ["dawn", "morning", "night"] },
-  { id: "E9", x: 0.050, y: 0.670, w: 0.190, h: 0.100, label: "登记簿", accessibleIn: ["dawn", "morning", "night"] },
+  // E8 sits inside the ledger's current page (upper part of the counter band);
+  // E9 covers the ledger book itself below it — the two must not overlap.
+  { id: "E8", x: 0.070, y: 0.660, w: 0.150, h: 0.055, label: "取件条", accessibleIn: ["dawn", "morning", "night"] },
+  { id: "E9", x: 0.050, y: 0.725, w: 0.190, h: 0.085, label: "登记簿", accessibleIn: ["dawn", "morning", "night"] },
   { id: "E10", x: 0.550, y: 0.350, w: 0.100, h: 0.150, label: "07 号柜", accessibleIn: ["dawn", "morning", "night"] },
   { id: "E11", x: 0.540, y: 0.130, w: 0.240, h: 0.095, label: "班次时刻表", accessibleIn: ["dawn", "morning", "night"] },
   { id: "E12", x: 0.080, y: 0.780, w: 0.130, h: 0.055, label: "玻璃下的便笺", accessibleIn: ["dawn", "morning", "night"] },
