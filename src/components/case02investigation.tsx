@@ -335,9 +335,9 @@ export default function Case02Investigation() {
               <h2>调查手记</h2>
               <p className="panel-lead">已查看的物件会留在手记中。</p>
               <div className="archive-list">{observedTotal ? case02Phases.flatMap((item) => (observed[item.id] ?? []).map((id) => ({ id, phase: item.id, label: item.label }))).map(({ id, phase: seenPhase, label }) => <button type="button" key={`${seenPhase}-${id}`} onClick={(event) => { openEvidence(id, event.currentTarget, true); switchPhase(seenPhase); }}><span className="archive-glyph" aria-hidden="true">◇</span><span><strong>{case02Hotspots.find((spot) => spot.id === id)?.label}</strong><small>{label} · {collected.includes(id) ? "已记录" : "已观察"}</small></span><span className="archive-arrow" aria-hidden="true">↗</span></button>) : <p className="archive-empty">还没有观察记录。返回房间，试着靠近一件物品。</p>}</div>
-              {missingCase02Evidence.length > 0 && <div className="archive-empty"><strong>尚未归档的线索：</strong>{missingCase02Evidence.map((id) => case02Evidence[id].title).join("、")}——回到房间找到它们，点「记入手记」。</div>}
+              {missingCase02Evidence.length > 0 && <div className="archive-empty">还有 {missingCase02Evidence.length} 条线索没有归档——回到房间里，有些物件要换一个时刻再看。</div>}
               <div className="connection-board"><h3>线索连接</h3>{madeConnections.map((link) => <div key={link.id} className="connection-result" role="status"><p>{link.finding}</p><div className="connection-note"><small>手记批注</small><p>{link.note}</p></div></div>)}{pendingConnections.length ? pendingConnections.map((link) => <div key={link.id} className="connection-row"><p>{link.required.map((id) => case02Evidence[id].title).join(" + ")}</p><button type="button" className="connection-action" onClick={() => { playClick(); connect(link.id); }}>连接</button></div>) : !madeConnections.length && <p>收集到相关线索后，这里会出现可以连接的组合。</p>}</div>
-              {blockedCase02Connections.length > 0 && <div className="archive-empty"><strong>还无法连接的组合：</strong>{blockedCase02Connections.map((link) => `${link.required.map((id) => case02Evidence[id].title).join("＋")}（缺 ${link.required.filter((id) => !collected.includes(id)).map((id) => case02Evidence[id].title).join("、")}）`).join("；")}。</div>}
+              {blockedCase02Connections.length > 0 && <div className="archive-empty">还有 {blockedCase02Connections.length} 组线索暂时无法连接——它们的证据还没有集齐。</div>}
               </>}
               {activeTab === "timeline" && <>
               <h2>时间线重建</h2>
@@ -354,7 +354,7 @@ export default function Case02Investigation() {
                 <div className="ending-section ending-section--open"><h3>{case02EndingReveal.openTitle}</h3><ul>{case02EndingReveal.open.map((p, i) => <li key={i}>{p}</li>)}</ul></div>
                 <div className="ending-section ending-section--epilogue"><h3>{case02EndingReveal.epilogueTitle}</h3>{case02EndingReveal.epilogue.map((p, i) => <p key={i}>{p}</p>)}</div>
                 <p className="ending-epilogue">{case02EndingReveal.closing}</p>
-                <p className="panel-lead" style={{ marginTop: "1.2cqw" }}>登记簿上的下一个地址是城南的报社。案件03《无落款的信》——待开发。</p>
+                <div className="ending-actions"><a className="connection-action" href="/cases">前往案件目录 · 下一案 <span aria-hidden="true">→</span></a></div>
               </div> : deductionUnlocked ? <>
               <h2>最终推理</h2>
               <p className="panel-lead">回答关于这个柜子的问题。</p>
@@ -376,7 +376,7 @@ export default function Case02Investigation() {
               {showingRecord && <p className="panel-lead">{activeEvidence.summary}</p>}
               <div className="inspection-paper"><span className="paper-caption">{showingRecord ? activeEvidence.title : "眼前所见"}</span>{showingRecord ? activeEvidence.sections.map((section) => <div className="paper-row" key={section.label}><small>{section.label}</small><p>{section.value}</p></div>) : <div className="scene-observation"><p>{currentObservation?.visible}</p></div>}{showingRecord && activeEvidence.caveat && <p className="paper-caveat">{activeEvidence.caveat}</p>}</div>
               {showingRecord && activeEvidence.annotation && <div className="margin-note"><small>手记批注</small><p>{activeEvidence.annotation}</p></div>}
-              <div className="panel-controls">{showingRecord && !collected.includes(activeEvidence.id) && <button type="button" className="collect-button" onClick={() => { playClick(); collect(activeEvidence.id); if (activeEvidence.hidden) findHidden(activeEvidence.id); }}>记入手记 <span aria-hidden="true">＋</span></button>}{collected.includes(activeEvidence.id) && <span className="collected-label">✓ 已记录</span>}<button type="button" className="return-button" onClick={closePanel}>返回房间</button></div>
+              <div className="panel-controls">{showingRecord && !collected.includes(activeEvidence.id) && <button type="button" className="collect-button" onClick={() => { playClick(); collect(activeEvidence.id); if (activeEvidence.hidden) findHidden(activeEvidence.id); }}>记入手记 <span aria-hidden="true">＋</span></button>}{showingRecord && collected.includes(activeEvidence.id) && <span className="collected-label">✓ 已记录</span>}{!showingRecord && <span className="collected-label collected-label--hint">此时刻没有可归档的记录——切换时间对比看看</span>}<button type="button" className="return-button" onClick={closePanel}>返回房间</button></div>
             </div>}
           </div>
         </div>}
