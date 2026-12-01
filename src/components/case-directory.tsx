@@ -82,7 +82,6 @@ export default function CaseDirectory() {
             );
           })}
         </div>
-        <p className="case-select-note">六案共享同一座城市与同一条主线；每案独立可解，进度分别保存在本机。完成一案，解锁下一案。</p>
         <a className="case-back" href="/">← 返回封面</a>
       </div>
     </main>

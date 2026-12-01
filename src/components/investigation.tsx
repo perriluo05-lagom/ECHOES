@@ -61,8 +61,8 @@ export default function Case01Investigation() {
   const [deductionFeedback, setDeductionFeedback] = useState<string | null>(null);
   const observedInPhase = observed[phase] ?? [];
   const observedTotal = Object.values(observed).reduce((count, list) => count + (list?.length ?? 0), 0);
-  // Cases open straight into the commission letter — the global cover handles the title.
-  const [openingStep, setOpeningStep] = useState<OpeningStep>("letter");
+  // Cases open with the recap first, then the letter (user-approved order).
+  const [openingStep, setOpeningStep] = useState<OpeningStep>("recap");
   const [recapIndex, setRecapIndex] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
   const musicRef = useRef<HTMLAudioElement>(null);
@@ -219,9 +219,9 @@ export default function Case01Investigation() {
   }
 
   function nextOpening() {
-    if (openingStep === "letter") setOpeningStep("recap");
-    else if (openingStep === "recap" && recapIndex < caseRecap.length - 1) setRecapIndex((index) => index + 1);
-    else setOpeningStep("guide");
+    if (openingStep === "recap" && recapIndex < caseRecap.length - 1) setRecapIndex((index) => index + 1);
+    else if (openingStep === "recap") setOpeningStep("letter");
+    else if (openingStep === "letter") setOpeningStep("guide");
   }
 
   function switchPhase(next: Phase) {
@@ -288,6 +288,7 @@ export default function Case01Investigation() {
               <h2>调查手记</h2>
               <p className="panel-lead">已查看的物件会留在手记中。</p>
               <div className="archive-list">{observedTotal ? phases.flatMap((item) => (observed[item.id] ?? []).map((id) => ({ id, phase: item.id, label: item.label }))).map(({ id, phase: seenPhase, label }) => <button type="button" key={`${seenPhase}-${id}`} onClick={(event) => { openEvidence(id, event.currentTarget, true); switchPhase(seenPhase); }}><span className="archive-glyph" aria-hidden="true">◇</span><span><strong>{hotspots.find((spot) => spot.id === id)?.label}</strong><small>{label} · {collected.includes(id) ? "已记录" : "已观察"}</small></span><span className="archive-arrow" aria-hidden="true">↗</span></button>) : <p className="archive-empty">还没有观察记录。返回房间，试着靠近一件物品。</p>}</div>
+              {collected.length < 7 && <p className="archive-empty">还有 {7 - collected.length} 条线索没有记入手记——回到房间，把每个时态里能检查的物件都看一遍。</p>}
               <div className="connection-board"><h3>线索连接</h3>{madeConnections.map((link) => <div key={link.id} className="connection-result" role="status"><p>{link.finding}</p><div className="connection-note"><small>手记批注</small><p>{link.note}</p></div></div>)}{pendingConnections.length ? pendingConnections.map((link) => <div key={link.id} className="connection-row"><p>{link.required.map((id) => evidence[id].title).join(" + ")}</p><button type="button" className="connection-action" onClick={() => { playClick(); connect(link.id); }}>连接</button></div>) : !madeConnections.length && <p>收集到相关线索后，这里会出现可以连接的组合。</p>}</div>
               </>}
               {activeTab === "timeline" && <>
@@ -327,6 +328,7 @@ export default function Case01Investigation() {
         </div>
         {introOpen && <div className={`opening-backdrop opening-backdrop--${openingStep}`}>
           <div ref={introRef} className="opening-content" role="dialog" aria-modal="true" aria-labelledby="opening-title">
+            {openingStep === "recap" && <div key={recapIndex} className="opening-recap"><span className="opening-eyebrow">案件回放 · {String(recapIndex + 1).padStart(2, "0")} / 03</span><div className="recap-frame"><span className="recap-time">{caseRecap[recapIndex].time}</span><h2 id="opening-title">{caseRecap[recapIndex].line}</h2><p>{caseRecap[recapIndex].detail}</p></div><div className="recap-actions"><button type="button" className="opening-secondary" onClick={() => setOpeningStep("guide")}>跳过回放</button><button type="button" ref={startButtonRef} className="opening-primary" onClick={nextOpening}>{recapIndex === caseRecap.length - 1 ? "拆开信封" : "继续回放"} <span aria-hidden="true">→</span></button></div></div>}
             {openingStep === "letter" && <div className="opening-letter">
               <span className="opening-eyebrow">{commissionLetter.eyebrow}</span>
               <div className="letter-paper" role="article" aria-label="委托信">
@@ -335,7 +337,6 @@ export default function Case01Investigation() {
               </div>
               <div className="recap-actions"><button type="button" className="opening-secondary" onClick={() => setOpeningStep("guide")}>跳过引言</button><button type="button" ref={startButtonRef} className="opening-primary" onClick={nextOpening}>读信之后 <span aria-hidden="true">→</span></button></div>
             </div>}
-            {openingStep === "recap" && <div key={recapIndex} className="opening-recap"><span className="opening-eyebrow">案件回放 · {String(recapIndex + 1).padStart(2, "0")} / 03</span><div className="recap-frame"><span className="recap-time">{caseRecap[recapIndex].time}</span><h2 id="opening-title">{caseRecap[recapIndex].line}</h2><p>{caseRecap[recapIndex].detail}</p></div><div className="recap-actions"><button type="button" className="opening-secondary" onClick={() => setOpeningStep("guide")}>跳过回放</button><button type="button" ref={startButtonRef} className="opening-primary" onClick={nextOpening}>{recapIndex === caseRecap.length - 1 ? "前往调查" : "继续回放"} <span aria-hidden="true">→</span></button></div></div>}
             {openingStep === "guide" && <div className="opening-guide"><span className="opening-eyebrow">案件 01 / 调查指南</span><h2 id="opening-title">如何调查这间房间</h2><div className="opening-steps"><p><strong>观察物件</strong>移动鼠标寻找可检查之处；触屏可直接点击物件，打开近景。</p><p><strong>比较时间</strong>返回房间后切换右下角的事发前、播出中、事发后。键盘 1 / 2 / 3 也可切换。</p><p><strong>回看手记</strong>右上角查看已观察的物件及找到的线索。</p></div><button type="button" ref={startButtonRef} className="opening-primary" onClick={closeIntro}>进入广播室 <span aria-hidden="true">↗</span></button></div>}
           </div>
         </div>}

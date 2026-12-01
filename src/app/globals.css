@@ -41,7 +41,7 @@ button:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .hotspot:is(:hover, :focus-visible) .hotspot-tooltip { opacity: 1; transform: translate(-50%, 0); }
 .hotspot:focus-visible { outline: 2px dashed var(--amber); outline-offset: 2px; }
 .game-hud { position: absolute; inset: 0; z-index: 5; pointer-events: none; font-size: clamp(10px, 1cqw, 15px); --hud-edge-x: max(2.2cqw, env(safe-area-inset-left)); --hud-edge-right: max(2.2cqw, env(safe-area-inset-right)); --hud-edge-top: max(2cqw, env(safe-area-inset-top)); --hud-edge-bottom: max(2.1cqw, env(safe-area-inset-bottom)); }
-.game-hud button { pointer-events: auto; }
+.game-hud button, .game-hud a { pointer-events: auto; }
 .hud-case { position: absolute; top: var(--hud-edge-top); left: var(--hud-edge-x); display: flex; align-items: baseline; gap: .8cqw; text-shadow: 0 2px 11px #050a0b; white-space: nowrap; line-height: 30px; }
 .hud-case-meta { display: flex; flex-direction: column; gap: .22cqw; }
 .hud-case-meta > span { font-size: clamp(10px, 1cqw, 15px); color: #f2dfbf; }
