@@ -309,7 +309,7 @@ export default function Case02Investigation() {
                 <div className="ending-actions"><Link className="connection-action" href="/cases">下一站，报社。 <span aria-hidden="true">→</span></Link></div>
               </div> : deductionUnlocked ? <>
               <h2>最终推理</h2>
-              <p className="panel-lead">回答关于这个柜子的问题。</p>
+              <p className="panel-lead">回答关于这个柜子，和这一夜的问题。</p>
               {case02DeductionQuestions.map((q) => <div key={q.id} className="deduction-question"><p className="question-text">{q.question}</p><div className="question-options" role="radiogroup" aria-label={q.question}>{q.options.map((option, i) => <button type="button" key={i} role="radio" aria-checked={answers[q.id] === i} className={answers[q.id] === i ? "selected" : ""} onClick={() => answerQuestion(q.id, i)}>{option}</button>)}</div></div>)}
               {deductionFeedback && <p role="status" className="connection-result">{deductionFeedback}</p>}
               <button type="button" className="connection-action" onClick={submitDeduction}>提交答案</button>

@@ -143,6 +143,9 @@ export const case02Hotspots: Case02Hotspot[] = [
   { id: "E12", x: 0.330, y: 0.720, w: 0.070, h: 0.045, label: "玻璃下的便笺", accessibleIn: ["night"] },
   { id: "O1", x: 0.465, y: 0.330, w: 0.075, h: 0.175, label: "值班表", accessibleIn: ["dawn", "morning", "night"] },
   { id: "O2", x: 0.415, y: 0.000, w: 0.115, h: 0.052, label: "长明灯", accessibleIn: ["dawn", "morning", "night"] },
+  { id: "O3", x: 0.030, y: 0.110, w: 0.155, h: 0.330, label: "窗外站台", accessibleIn: ["dawn", "morning", "night"] },
+  { id: "O4", x: 0.940, y: 0.280, w: 0.055, h: 0.240, label: "挂钩上的外套", accessibleIn: ["dawn", "morning", "night"] },
+  { id: "O5", x: 0.500, y: 0.820, w: 0.220, h: 0.150, label: "候车长椅", accessibleIn: ["dawn", "morning", "night"] },
 ];
 
 // Per-phase scene observations, mirroring case.ts structure.
@@ -157,6 +160,21 @@ export const case02SceneObservations: Record<string, Record<Case02Phase, { visib
     dawn: { visible: "长明灯没有亮。晨光从门窗进来，灯泡上落着灰。" },
     morning: { visible: "长明灯仍然没有亮。白天不需要它。" },
     night: { visible: "长明灯亮着——它叫长明灯，可灯丝换过很多次。灯罩里积着虫。" },
+  },
+  O3: {
+    dawn: { visible: "窗外，南下的列车正停靠站台。车头朝着城南。" },
+    morning: { visible: "站台空了。铁轨向城南延伸，晨雾盖住了远处。" },
+    night: { visible: "夜色里只剩铁轨的反光。末班车早就走了。" },
+  },
+  O4: {
+    dawn: { visible: "挂钩上挂着一件工装外套。袖口磨得发白，口袋很深。" },
+    morning: { visible: "外套还在原处，口袋鼓着一点，像装了什么小东西。" },
+    night: { visible: "外套还在。没有人回来取它——也没有人敢动它。" },
+  },
+  O5: {
+    dawn: { visible: "长椅空着，椅面被晨光照出两道旧磨痕。" },
+    morning: { visible: "长椅空着。坐过的人已经走了。" },
+    night: { visible: "长椅空着。灯照不到的地方，椅面比别处更凉。" },
   },
   E8: {
     dawn: { visible: "登记簿摊开新页，一只手正在签名。笔尖很慢，一笔一画。" },
@@ -236,6 +254,20 @@ export const case02DeductionQuestions = [
     options: ["报社编辑部", "档案室 R 先生", "匿名投稿人"],
     answer: 1,
     explanation: "登记簿历史页写得清楚：城南，铆湾晚报社，档案室 R 先生收。七次投递，是一条运营数月的线路。",
+  },
+  {
+    id: "c2q5",
+    question: "取件的人在 07:52 之前必须经过哪里？窗外与长椅能说明什么？",
+    options: ["他走的是正门大街", "他穿过候车长椅直接上了站台", "他从后墙翻出去"],
+    answer: 1,
+    explanation: "存入时窗外列车尚在，取出时站台已空——07:52 的车是唯一的南下通道。长椅在柜台与站台之间，是必经之路。",
+  },
+  {
+    id: "c2q6",
+    question: "挂钩上的外套说明什么？",
+    options: ["Eli 离开时留下的", "值班员的私人物品，整夜未动", "追踪者来过的证据"],
+    answer: 1,
+    explanation: "三个时刻外套都在原处，口袋里的东西没人动过。它是值班员的——也说明这一夜，没有人伪装成值班员进出。",
   },
 ] as const;
 
