@@ -3,8 +3,8 @@ import { MusicProvider } from "@/components/music";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ECHOES · 最后一段传输",
-  description: "在同一间广播室的三个时刻之间，调查声音留下的痕迹。",
+  title: "ECHOES · 铆湾六案",
+  description: "六案一城。在铆湾的六个场景之间，调查被留下来的痕迹。",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
